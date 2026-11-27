@@ -1,0 +1,195 @@
+import {
+  Bookmark,
+  Clock,
+  ExternalLink,
+  LayoutGrid,
+  ListFilter,
+  Rows3,
+  Trash2,
+} from 'lucide-react'
+import type {
+  EveTool,
+  QuickFilterMode,
+  RecentVisit,
+  ViewDensity,
+} from '../types/tool'
+import { formatRelativeTime } from '../utils/iconMap'
+
+interface QuickAccessBarProps {
+  totalVisible: number
+  totalTools: number
+  quickFilter: QuickFilterMode
+  onQuickFilterChange: (mode: QuickFilterMode) => void
+  density: ViewDensity
+  onToggleDensity: () => void
+  favoriteTools: EveTool[]
+  recentTools: (RecentVisit & { tool: EveTool })[]
+  showQuickShelves: boolean
+  onVisit: (toolId: string) => void
+  onClearRecents: () => void
+  onOpenFavoritesView: () => void
+}
+
+const QUICK_FILTERS: { id: QuickFilterMode; label: string }[] = [
+  { id: 'all', label: '全部形态' },
+  { id: 'featured', label: '高频精选' },
+  { id: 'zh', label: '中文界面' },
+  { id: 'desktop', label: '桌面客户端' },
+  { id: 'opensource', label: '开源项目' },
+]
+
+export function QuickAccessBar({
+  totalVisible,
+  totalTools,
+  quickFilter,
+  onQuickFilterChange,
+  density,
+  onToggleDensity,
+  favoriteTools,
+  recentTools,
+  showQuickShelves,
+  onVisit,
+  onClearRecents,
+  onOpenFavoritesView,
+}: QuickAccessBarProps) {
+  return (
+    <div className="space-y-4">
+      {/* Compact Filter & View Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/90 bg-white/85 px-4 py-3 backdrop-blur-sm dark:border-sky-400/15 dark:bg-[#0e1728]/85">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="mr-1 inline-flex items-center gap-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+            <ListFilter className="h-3.5 w-3.5 text-sky-500 dark:text-sky-400" />
+            筛选：
+          </span>
+          {QUICK_FILTERS.map((f) => {
+            const active = quickFilter === f.id
+            return (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => onQuickFilterChange(f.id)}
+                className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+                  active
+                    ? 'bg-sky-500/16 text-sky-700 ring-1 ring-sky-500/35 dark:bg-sky-500/20 dark:text-sky-300 dark:ring-sky-400/35'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/80 dark:hover:text-slate-200'
+                }`}
+              >
+                {f.label}
+              </button>
+            )
+          })}
+        </div>
+
+        <div className="flex items-center gap-3">
+          <span className="text-xs text-slate-500 dark:text-slate-400">
+            显示{' '}
+            <strong className="font-mono-num text-slate-800 dark:text-sky-300">
+              {totalVisible}
+            </strong>{' '}
+            / <span className="font-mono-num">{totalTools}</span> 个工具
+          </span>
+
+          <button
+            type="button"
+            onClick={onToggleDensity}
+            title={density === 'comfortable' ? '切换到紧凑高密度视图' : '切换到标准卡片视图'}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:border-sky-400/50 hover:text-sky-600 dark:border-slate-700/80 dark:bg-slate-900/70 dark:text-slate-300 dark:hover:text-sky-300"
+          >
+            {density === 'comfortable' ? (
+              <>
+                <LayoutGrid className="h-3.5 w-3.5" />
+                <span>标准卡片</span>
+              </>
+            ) : (
+              <>
+                <Rows3 className="h-3.5 w-3.5" />
+                <span>紧凑视图</span>
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Pinned Favorites & Recents Shelf (Runoob-inspired quick launch) */}
+      {showQuickShelves && (favoriteTools.length > 0 || recentTools.length > 0) && (
+        <div className="grid gap-3 xl:grid-cols-2">
+          {favoriteTools.length > 0 && (
+            <section className="rounded-xl border border-amber-500/20 bg-white/85 p-3.5 backdrop-blur-sm dark:border-amber-400/18 dark:bg-[#0e1728]/85">
+              <div className="mb-2.5 flex items-center justify-between">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200">
+                  <Bookmark className="h-3.5 w-3.5 text-amber-400" />
+                  <span>我的常用收藏</span>
+                  <span className="font-mono-num rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] text-amber-600 dark:text-amber-300">
+                    {favoriteTools.length}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={onOpenFavoritesView}
+                  className="text-[11px] text-slate-400 hover:text-sky-500 dark:hover:text-sky-300"
+                >
+                  全部收藏 →
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {favoriteTools.slice(0, 10).map((tool) => (
+                  <a
+                    key={tool.id}
+                    href={tool.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => onVisit(tool.id)}
+                    className="group inline-flex items-center gap-1.5 rounded-lg border border-slate-200/90 bg-slate-50/90 px-2.5 py-1 text-xs text-slate-700 transition hover:border-amber-400/60 hover:bg-amber-500/10 hover:text-slate-950 dark:border-slate-700/80 dark:bg-slate-900/75 dark:text-slate-200 dark:hover:border-amber-400/45 dark:hover:text-amber-200"
+                  >
+                    <span
+                      className="h-2 w-2 rounded-full"
+                      style={{ backgroundColor: tool.iconColor ?? '#38bdf8' }}
+                    />
+                    <span className="max-w-[140px] truncate">{tool.name}</span>
+                    <ExternalLink className="h-3 w-3 opacity-0 transition group-hover:opacity-70" />
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {recentTools.length > 0 && (
+            <section className="rounded-xl border border-cyan-500/20 bg-white/85 p-3.5 backdrop-blur-sm dark:border-cyan-400/18 dark:bg-[#0e1728]/85">
+              <div className="mb-2.5 flex items-center justify-between">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200">
+                  <Clock className="h-3.5 w-3.5 text-cyan-400" />
+                  <span>最近访问记录</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={onClearRecents}
+                  className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-rose-500 dark:hover:text-rose-400"
+                >
+                  <Trash2 className="h-3 w-3" />
+                  清空
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {recentTools.slice(0, 8).map(({ tool, visitedAt }) => (
+                  <a
+                    key={tool.id}
+                    href={tool.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => onVisit(tool.id)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/90 bg-slate-50/90 px-2.5 py-1 text-xs text-slate-700 transition hover:border-cyan-400/60 hover:bg-cyan-500/10 dark:border-slate-700/80 dark:bg-slate-900/75 dark:text-slate-200 dark:hover:border-cyan-400/45 dark:hover:text-cyan-200"
+                  >
+                    <span className="max-w-[130px] truncate">{tool.name}</span>
+                    <span className="text-[10px] text-slate-400 dark:text-slate-500">
+                      {formatRelativeTime(visitedAt)}
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}

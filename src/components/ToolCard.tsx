@@ -1,0 +1,225 @@
+import {
+  ExternalLink,
+  Info,
+  Monitor,
+  Pencil,
+  Plug,
+  Star,
+} from 'lucide-react'
+import type { EveTool, ViewDensity } from '../types/tool'
+import { extractHostname } from '../utils/iconMap'
+
+interface ToolCardProps {
+  tool: EveTool
+  isFavorite: boolean
+  density: ViewDensity
+  onToggleFavorite: (toolId: string) => void
+  onVisit: (toolId: string) => void
+  onOpenDetail: (tool: EveTool) => void
+  onEditCustom?: (tool: EveTool) => void
+}
+
+const SERVER_BADGE: Record<
+  EveTool['server'],
+  { label: string; className: string }
+> = {
+  cn: {
+    label: '国服',
+    className:
+      'border-amber-500/30 bg-amber-500/12 text-amber-700 dark:text-amber-300',
+  },
+  tq: {
+    label: '欧服',
+    className:
+      'border-sky-500/30 bg-sky-500/12 text-sky-700 dark:text-sky-300',
+  },
+  all: {
+    label: '全服',
+    className:
+      'border-emerald-500/30 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300',
+  },
+}
+
+const LANG_LABEL: Record<EveTool['language'], string> = {
+  zh: '中文',
+  en: 'EN',
+  bilingual: '中/EN',
+}
+
+export function ToolCard({
+  tool,
+  isFavorite,
+  density,
+  onToggleFavorite,
+  onVisit,
+  onOpenDetail,
+  onEditCustom,
+}: ToolCardProps) {
+  const serverBadge = SERVER_BADGE[tool.server]
+  const badgeColor = tool.iconColor ?? '#0ea5e9'
+  const monogram =
+    tool.shortCode ??
+    tool.name
+      .replace(/[^A-Za-z0-9\u4e00-\u9fa5]/g, '')
+      .slice(0, 2)
+      .toUpperCase()
+  const isCompact = density === 'compact'
+
+  return (
+    <article
+      className={`eve-card group flex flex-col justify-between rounded-xl border border-slate-200/90 bg-white/95 hover:-translate-y-0.5 hover:border-sky-400/60 dark:border-slate-800/90 dark:bg-[#0f182a]/92 dark:hover:border-sky-400/45 dark:hover:bg-[#132037] ${
+        isCompact ? 'p-3' : 'p-4'
+      }`}
+    >
+      {/* Top Row: Icon + Title + Quick Actions */}
+      <div className="flex items-start gap-3">
+        <a
+          href={tool.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => onVisit(tool.id)}
+          className={`relative flex shrink-0 items-center justify-center rounded-xl border font-bold tracking-tight text-white shadow-sm transition group-hover:scale-[1.03] ${
+            isCompact ? 'h-9 w-9 text-xs' : 'h-11 w-11 text-sm'
+          }`}
+          style={{
+            background: `linear-gradient(135deg, ${badgeColor}, ${badgeColor}bb)`,
+            borderColor: `${badgeColor}80`,
+            boxShadow: `0 6px 16px -8px ${badgeColor}99`,
+          }}
+        >
+          <span>{monogram}</span>
+        </a>
+
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-1.5">
+            <a
+              href={tool.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => onVisit(tool.id)}
+              className="group/link min-w-0 flex-1 focus:outline-none"
+            >
+              <div className="flex items-center gap-1.5">
+                <h3
+                  className={`truncate font-semibold text-slate-900 transition group-hover/link:text-sky-600 dark:text-slate-100 dark:group-hover/link:text-sky-300 ${
+                    isCompact ? 'text-[13.5px]' : 'text-[14.5px]'
+                  }`}
+                >
+                  {tool.name}
+                </h3>
+                <ExternalLink className="h-3.5 w-3.5 shrink-0 text-slate-400 opacity-0 transition group-hover:opacity-100 dark:text-sky-400" />
+              </div>
+              <p className="truncate font-mono text-[11px] text-slate-400 dark:text-slate-500">
+                {extractHostname(tool.url)}
+              </p>
+            </a>
+
+            {/* Action Buttons */}
+            <div className="flex shrink-0 items-center gap-0.5">
+              {tool.isCustom && onEditCustom && (
+                <button
+                  type="button"
+                  onClick={() => onEditCustom(tool)}
+                  title="编辑自定义工具"
+                  className="rounded-md p-1 text-slate-400 opacity-70 transition hover:bg-slate-100 hover:text-sky-600 hover:opacity-100 dark:hover:bg-slate-800 dark:hover:text-sky-300"
+                >
+                  <Pencil className="h-3.5 w-3.5" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => onOpenDetail(tool)}
+                title="查看详细介绍与使用提示"
+                className="rounded-md p-1 text-slate-400 opacity-70 transition hover:bg-slate-100 hover:text-sky-600 hover:opacity-100 dark:hover:bg-slate-800 dark:hover:text-sky-300"
+              >
+                <Info className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onToggleFavorite(tool.id)}
+                title={isFavorite ? '取消收藏' : '加入我的收藏'}
+                aria-label={isFavorite ? '取消收藏' : '加入收藏'}
+                className={`rounded-md p-1 transition ${
+                  isFavorite
+                    ? 'text-amber-400 hover:bg-amber-500/15'
+                    : 'text-slate-400 opacity-65 hover:bg-slate-100 hover:text-amber-400 hover:opacity-100 dark:hover:bg-slate-800'
+                }`}
+              >
+                <Star
+                  className="h-3.5 w-3.5"
+                  fill={isFavorite ? 'currentColor' : 'none'}
+                />
+              </button>
+            </div>
+          </div>
+
+          <a
+            href={tool.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => onVisit(tool.id)}
+            className={`mt-1.5 block text-slate-600 dark:text-slate-400 ${
+              isCompact
+                ? 'line-clamp-1 text-xs leading-relaxed'
+                : 'line-clamp-2 text-[12.5px] leading-relaxed'
+            }`}
+          >
+            {tool.description}
+          </a>
+        </div>
+      </div>
+
+      {/* Bottom Badges Row */}
+      <div
+        className={`flex flex-wrap items-center justify-between gap-1.5 border-t border-slate-100 dark:border-slate-800/80 ${
+          isCompact ? 'mt-2.5 pt-2' : 'mt-3.5 pt-2.5'
+        }`}
+      >
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span
+            className={`inline-flex items-center rounded-md border px-1.5 py-0.5 text-[10.5px] font-medium ${serverBadge.className}`}
+          >
+            {serverBadge.label}
+          </span>
+
+          <span className="inline-flex items-center rounded-md border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-[10.5px] font-medium text-slate-600 dark:border-slate-700/80 dark:bg-slate-800/80 dark:text-slate-300">
+            {LANG_LABEL[tool.language]}
+          </span>
+
+          {tool.platform === 'desktop' && (
+            <span className="inline-flex items-center gap-0.5 rounded-md border border-violet-500/30 bg-violet-500/12 px-1.5 py-0.5 text-[10.5px] font-medium text-violet-700 dark:text-violet-300">
+              <Monitor className="h-2.5 w-2.5" />
+              客户端
+            </span>
+          )}
+
+          {tool.platform === 'plugin' && (
+            <span className="inline-flex items-center gap-0.5 rounded-md border border-teal-500/30 bg-teal-500/12 px-1.5 py-0.5 text-[10.5px] font-medium text-teal-700 dark:text-teal-300">
+              <Plug className="h-2.5 w-2.5" />
+              插件
+            </span>
+          )}
+
+          {tool.isCustom && (
+            <span className="inline-flex items-center rounded-md border border-fuchsia-500/30 bg-fuchsia-500/12 px-1.5 py-0.5 text-[10.5px] font-medium text-fuchsia-700 dark:text-fuchsia-300">
+              自定义
+            </span>
+          )}
+        </div>
+
+        {!isCompact && tool.tags.length > 0 && (
+          <div className="hidden items-center gap-1 sm:flex">
+            {tool.tags.slice(0, 2).map((tag) => (
+              <span
+                key={tag}
+                className="text-[11px] text-slate-400 dark:text-slate-500"
+              >
+                #{tag}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+    </article>
+  )
+}

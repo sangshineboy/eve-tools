@@ -1,0 +1,409 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Plus, RotateCcw, SearchX } from 'lucide-react'
+import { AddToolModal } from './components/AddToolModal'
+import { BackToTop } from './components/BackToTop'
+import { DataManagerModal } from './components/DataManagerModal'
+import { EveClockModal } from './components/EveClockModal'
+import { Header } from './components/Header'
+import { QuickAccessBar } from './components/QuickAccessBar'
+import { Sidebar } from './components/Sidebar'
+import { ToolCard } from './components/ToolCard'
+import { ToolDetailModal } from './components/ToolDetailModal'
+import { ToolSection } from './components/ToolSection'
+import { TOOL_CATEGORIES } from './data/categories'
+import { useEveToolsState } from './hooks/useEveToolsState'
+import type { CategoryId, EveTool } from './types/tool'
+
+export function App() {
+  const state = useEveToolsState()
+
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [activeScrollCategory, setActiveScrollCategory] =
+    useState<CategoryId | null>(TOOL_CATEGORIES[0]?.id ?? null)
+
+  const [detailTool, setDetailTool] = useState<EveTool | null>(null)
+  const [addModalOpen, setAddModalOpen] = useState(false)
+  const [editingTool, setEditingTool] = useState<EveTool | null>(null)
+  const [dataModalOpen, setDataModalOpen] = useState(false)
+  const [clockModalOpen, setClockModalOpen] = useState(false)
+
+  // Group filtered tools by category when displaying categorized stream
+  const toolsByCategory = useMemo(() => {
+    const grouped: Record<CategoryId, EveTool[]> = {
+      market: [],
+      fitting: [],
+      industry: [],
+      maps: [],
+      combat: [],
+      character: [],
+      wiki: [],
+      official: [],
+      community: [],
+    }
+    for (const tool of state.filteredTools) {
+      grouped[tool.category].push(tool)
+    }
+    return grouped
+  }, [state.filteredTools])
+
+  // ScrollSpy for left sidebar category highlight (Runoob-style anchor sync)
+  useEffect(() => {
+    if (state.activeNav !== 'all') return
+    const sections = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-category-section]')
+    )
+    if (sections.length === 0) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort(
+            (a, b) =>
+              a.boundingClientRect.top - b.boundingClientRect.top
+          )
+        const first = visible[0]
+        if (first) {
+          const catId = first.target.getAttribute(
+            'data-category-section'
+          ) as CategoryId | null
+          if (catId) setActiveScrollCategory(catId)
+        }
+      },
+      { rootMargin: '-96px 0px -65% 0px', threshold: 0.05 }
+    )
+
+    sections.forEach((sec) => observer.observe(sec))
+    return () => observer.disconnect()
+  }, [state.activeNav, state.filteredTools])
+
+  const handleSelectCategory = (categoryId: CategoryId) => {
+    if (state.activeNav !== 'all') {
+      state.setActiveNav('all')
+      window.setTimeout(() => {
+        document
+          .getElementById(`cat-${categoryId}`)
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }, 60)
+    } else {
+      document
+        .getElementById(`cat-${categoryId}`)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+    setActiveScrollCategory(categoryId)
+  }
+
+  const handleSelectSpecialNav = (
+    nav: 'all' | 'favorites' | 'recent' | 'custom'
+  ) => {
+    state.setActiveNav(nav)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const handleResetFilters = () => {
+    state.setSearchQuery('')
+    state.setServerFilter('any')
+    state.setQuickFilter('all')
+    state.setActiveNav('all')
+  }
+
+  const relatedTools = useMemo(() => {
+    if (!detailTool) return []
+    return state.allTools.filter(
+      (t) => t.category === detailTool.category && t.id !== detailTool.id
+    )
+  }, [detailTool, state.allTools])
+
+  const isSpecialFlatView =
+    state.activeNav === 'favorites' ||
+    state.activeNav === 'recent' ||
+    state.activeNav === 'custom'
+
+  const specialViewHeader: Record<
+    'favorites' | 'recent' | 'custom',
+    { title: string; subtitle: string }
+  > = {
+    favorites: {
+      title: '我的收藏工具',
+      subtitle: '常用站点保存在本地浏览器，可通过右上角「备份」导出同步到其他设备',
+    },
+    recent: {
+      title: '最近访问记录',
+      subtitle: '自动按最近点击时间排序，快速回到你刚才查看的 EVE 工具',
+    },
+    custom: {
+      title: '我的自定义工具',
+      subtitle: '添加你的军团 Auth、SeAT、私有虫洞地图或联盟市场链接',
+    },
+  }
+
+  // Sort recents by visit time when in "recent" flat view
+  const flatViewTools = useMemo(() => {
+    if (state.activeNav === 'recent') {
+      const visitOrder = new Map(
+        state.recentTools.map((r, index) => [r.tool.id, index])
+      )
+      return [...state.filteredTools].sort(
+        (a, b) =>
+          (visitOrder.get(a.id) ?? 9999) - (visitOrder.get(b.id) ?? 9999)
+      )
+    }
+    return state.filteredTools
+  }, [state.activeNav, state.filteredTools, state.recentTools])
+
+  return (
+    <div className="min-h-screen text-slate-900 dark:text-slate-100">
+      <Header
+        searchQuery={state.searchQuery}
+        onSearchChange={state.setSearchQuery}
+        serverFilter={state.serverFilter}
+        onServerFilterChange={state.setServerFilter}
+        theme={state.theme}
+        onToggleTheme={state.toggleTheme}
+        onOpenMobileMenu={() => setMobileMenuOpen(true)}
+        onOpenAddModal={() => {
+          setEditingTool(null)
+          setAddModalOpen(true)
+        }}
+        onOpenDataModal={() => setDataModalOpen(true)}
+        onOpenClockModal={() => setClockModalOpen(true)}
+        customCount={state.customTools.length}
+        onLogoClick={handleResetFilters}
+      />
+
+      <div className="mx-auto flex max-w-[1600px]">
+        <Sidebar
+          activeNav={state.activeNav}
+          activeScrollCategory={activeScrollCategory}
+          totalCount={state.allTools.length}
+          favoriteCount={state.favoriteTools.length}
+          recentCount={state.recentTools.length}
+          customCount={state.customTools.length}
+          categoryCounts={state.categoryCounts}
+          collapsed={sidebarCollapsed}
+          onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
+          mobileOpen={mobileMenuOpen}
+          onCloseMobile={() => setMobileMenuOpen(false)}
+          onSelectSpecialNav={handleSelectSpecialNav}
+          onSelectCategory={handleSelectCategory}
+        />
+
+        <main className="min-w-0 flex-1 px-4 py-5 sm:px-6 lg:px-7">
+          <div className="space-y-6">
+            {/* Special view banner */}
+            {isSpecialFlatView && (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-500/25 bg-white/85 px-5 py-4 backdrop-blur-sm dark:border-sky-400/20 dark:bg-[#0e1728]/85">
+                <div>
+                  <h1 className="text-lg font-bold text-slate-900 dark:text-slate-100">
+                    {
+                      specialViewHeader[
+                        state.activeNav as 'favorites' | 'recent' | 'custom'
+                      ].title
+                    }
+                  </h1>
+                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                    {
+                      specialViewHeader[
+                        state.activeNav as 'favorites' | 'recent' | 'custom'
+                      ].subtitle
+                    }
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  {state.activeNav === 'custom' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingTool(null)
+                        setAddModalOpen(true)
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-400 dark:text-slate-950"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      新增工具
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => state.setActiveNav('all')}
+                    className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-600 hover:border-sky-400 hover:text-sky-600 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300"
+                  >
+                    返回全部工具
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Quick filters + Favorites/Recent shelf */}
+            <QuickAccessBar
+              totalVisible={state.filteredTools.length}
+              totalTools={state.allTools.length}
+              quickFilter={state.quickFilter}
+              onQuickFilterChange={state.setQuickFilter}
+              density={state.density}
+              onToggleDensity={state.toggleDensity}
+              favoriteTools={state.favoriteTools}
+              recentTools={state.recentTools}
+              showQuickShelves={
+                state.activeNav === 'all' && state.searchQuery.trim() === ''
+              }
+              onVisit={state.recordVisit}
+              onClearRecents={state.clearRecents}
+              onOpenFavoritesView={() => handleSelectSpecialNav('favorites')}
+            />
+
+            {/* Content Area */}
+            {state.filteredTools.length === 0 ? (
+              <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300/90 bg-white/70 px-6 py-16 text-center dark:border-slate-700/80 dark:bg-[#0d1526]/70">
+                <SearchX className="h-10 w-10 text-slate-400 dark:text-slate-500" />
+                <h2 className="mt-3 text-base font-semibold text-slate-800 dark:text-slate-200">
+                  没有找到符合条件的 EVE 工具
+                </h2>
+                <p className="mt-1 max-w-md text-xs text-slate-500 dark:text-slate-400">
+                  {state.activeNav === 'custom'
+                    ? '你还没有添加自定义工具，点击右上角「添加工具」可收藏军团网站或私有工具链接。'
+                    : state.activeNav === 'recent'
+                      ? '还没有访问记录，点击任意工具卡片后将自动记录在这里。'
+                      : '尝试更换关键词、切换服务器筛选，或者添加你常用的自定义站点。'}
+                </p>
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleResetFilters}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:border-sky-400 hover:text-sky-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    重置全部筛选
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingTool(null)
+                      setAddModalOpen(true)
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-400 dark:text-slate-950"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    手动添加该工具
+                  </button>
+                </div>
+              </div>
+            ) : isSpecialFlatView ? (
+              <div
+                className={
+                  state.density === 'compact'
+                    ? 'grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4'
+                    : 'grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4'
+                }
+              >
+                {flatViewTools.map((tool) => (
+                  <ToolCard
+                    key={tool.id}
+                    tool={tool}
+                    isFavorite={state.favoriteSet.has(tool.id)}
+                    density={state.density}
+                    onToggleFavorite={state.toggleFavorite}
+                    onVisit={state.recordVisit}
+                    onOpenDetail={setDetailTool}
+                    onEditCustom={(t) => {
+                      setEditingTool(t)
+                      setAddModalOpen(true)
+                    }}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="space-y-8">
+                {TOOL_CATEGORIES.map((category) => (
+                  <ToolSection
+                    key={category.id}
+                    category={category}
+                    tools={toolsByCategory[category.id]}
+                    favoriteSet={state.favoriteSet}
+                    density={state.density}
+                    onToggleFavorite={state.toggleFavorite}
+                    onVisit={state.recordVisit}
+                    onOpenDetail={setDetailTool}
+                    onEditCustom={(t) => {
+                      setEditingTool(t)
+                      setAddModalOpen(true)
+                    }}
+                  />
+                ))}
+              </div>
+            )}
+
+            {/* Footer */}
+            <footer className="mt-10 border-t border-slate-200/80 pt-6 pb-8 text-xs text-slate-500 dark:border-slate-800/90 dark:text-slate-400">
+              <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                <p>
+                  <strong className="text-slate-700 dark:text-slate-300">
+                    EVE 工具箱（New Eden Tools）
+                  </strong>{' '}
+                  · 致敬菜鸟工具高密度聚合体验，献给所有新伊甸飞行员。Fly Safe o7
+                </p>
+                <p className="text-[11px] text-slate-400 dark:text-slate-500">
+                  EVE Online 及相关商标归 CCP hf. 所有，本站仅做玩家工具聚合导航，不收集任何账号信息。
+                </p>
+              </div>
+            </footer>
+          </div>
+        </main>
+      </div>
+
+      {/* Modals & Floating Helpers */}
+      <ToolDetailModal
+        tool={detailTool}
+        isFavorite={detailTool ? state.favoriteSet.has(detailTool.id) : false}
+        relatedTools={relatedTools}
+        onClose={() => setDetailTool(null)}
+        onToggleFavorite={state.toggleFavorite}
+        onVisit={state.recordVisit}
+        onSelectRelated={setDetailTool}
+        onEditCustom={(t) => {
+          setEditingTool(t)
+          setAddModalOpen(true)
+        }}
+        onDeleteCustom={state.deleteCustomTool}
+      />
+
+      <AddToolModal
+        open={addModalOpen}
+        editingTool={editingTool}
+        onClose={() => {
+          setAddModalOpen(false)
+          setEditingTool(null)
+        }}
+        onSave={(data, editingId) => {
+          if (editingId) {
+            state.updateCustomTool(editingId, data)
+          } else {
+            state.addCustomTool(data)
+          }
+        }}
+      />
+
+      <DataManagerModal
+        open={dataModalOpen}
+        favoriteCount={state.favoriteTools.length}
+        recentCount={state.recentTools.length}
+        customCount={state.customTools.length}
+        onClose={() => setDataModalOpen(false)}
+        onExport={state.exportBackup}
+        onImport={state.importBackup}
+        onReset={state.resetAllLocalData}
+      />
+
+      <EveClockModal
+        open={clockModalOpen}
+        onClose={() => setClockModalOpen(false)}
+      />
+
+      <BackToTop />
+    </div>
+  )
+}
+
+export default App
