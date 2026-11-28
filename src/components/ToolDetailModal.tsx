@@ -14,6 +14,7 @@ import {
 import { CATEGORY_MAP } from '../data/categories'
 import type { EveTool } from '../types/tool'
 import { extractHostname } from '../utils/iconMap'
+import { ToolIcon } from './ToolIcon'
 
 interface ToolDetailModalProps {
   tool: EveTool | null
@@ -56,13 +57,6 @@ export function ToolDetailModal({
   if (!tool) return null
 
   const category = CATEGORY_MAP[tool.category]
-  const badgeColor = tool.iconColor ?? '#0ea5e9'
-  const monogram =
-    tool.shortCode ??
-    tool.name
-      .replace(/[^A-Za-z0-9\u4e00-\u9fa5]/g, '')
-      .slice(0, 2)
-      .toUpperCase()
 
   const handleCopyUrl = async () => {
     try {
@@ -86,15 +80,7 @@ export function ToolDetailModal({
         {/* Header */}
         <div className="flex items-start justify-between gap-4 border-b border-slate-200/80 p-5 dark:border-slate-800">
           <div className="flex items-start gap-3.5">
-            <div
-              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border text-base font-bold text-white shadow-md"
-              style={{
-                background: `linear-gradient(135deg, ${badgeColor}, ${badgeColor}bb)`,
-                borderColor: `${badgeColor}88`,
-              }}
-            >
-              {monogram}
-            </div>
+            <ToolIcon tool={tool} size="xl" />
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
@@ -302,12 +288,7 @@ export function ToolDetailModal({
                     onClick={() => onSelectRelated(rel)}
                     className="flex items-center gap-2.5 rounded-lg border border-slate-200/80 bg-slate-50/80 p-2 text-left transition hover:border-sky-400/50 dark:border-slate-800 dark:bg-slate-900/60 dark:hover:border-sky-400/40"
                   >
-                    <span
-                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[11px] font-bold text-white"
-                      style={{ backgroundColor: rel.iconColor ?? '#0ea5e9' }}
-                    >
-                      {rel.shortCode ?? rel.name.slice(0, 2)}
-                    </span>
+                    <ToolIcon tool={rel} size="sm" />
                     <div className="min-w-0">
                       <div className="truncate text-xs font-medium text-slate-800 dark:text-slate-200">
                         {rel.name}

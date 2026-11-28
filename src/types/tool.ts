@@ -43,6 +43,7 @@ export interface EveTool {
   requiresEsi?: boolean
   openSource?: boolean
   featured?: boolean
+  iconUrl?: string
   iconColor?: string
   shortCode?: string
   isCustom?: boolean

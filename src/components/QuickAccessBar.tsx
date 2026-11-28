@@ -14,6 +14,7 @@ import type {
   ViewDensity,
 } from '../types/tool'
 import { formatRelativeTime } from '../utils/iconMap'
+import { ToolIcon } from './ToolIcon'
 
 interface QuickAccessBarProps {
   totalVisible: number
@@ -141,10 +142,7 @@ export function QuickAccessBar({
                     onClick={() => onVisit(tool.id)}
                     className="group inline-flex items-center gap-1.5 rounded-lg border border-slate-200/90 bg-slate-50/90 px-2.5 py-1 text-xs text-slate-700 transition hover:border-amber-400/60 hover:bg-amber-500/10 hover:text-slate-950 dark:border-slate-700/80 dark:bg-slate-900/75 dark:text-slate-200 dark:hover:border-amber-400/45 dark:hover:text-amber-200"
                   >
-                    <span
-                      className="h-2 w-2 rounded-full"
-                      style={{ backgroundColor: tool.iconColor ?? '#38bdf8' }}
-                    />
+                    <ToolIcon tool={tool} size="xs" />
                     <span className="max-w-[140px] truncate">{tool.name}</span>
                     <ExternalLink className="h-3 w-3 opacity-0 transition group-hover:opacity-70" />
                   </a>
@@ -179,6 +177,7 @@ export function QuickAccessBar({
                     onClick={() => onVisit(tool.id)}
                     className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/90 bg-slate-50/90 px-2.5 py-1 text-xs text-slate-700 transition hover:border-cyan-400/60 hover:bg-cyan-500/10 dark:border-slate-700/80 dark:bg-slate-900/75 dark:text-slate-200 dark:hover:border-cyan-400/45 dark:hover:text-cyan-200"
                   >
+                    <ToolIcon tool={tool} size="xs" />
                     <span className="max-w-[130px] truncate">{tool.name}</span>
                     <span className="text-[10px] text-slate-400 dark:text-slate-500">
                       {formatRelativeTime(visitedAt)}

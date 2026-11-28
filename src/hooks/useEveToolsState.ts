@@ -42,7 +42,7 @@ export function useEveToolsState() {
     STORAGE_KEYS.customTools,
     []
   )
-  const [theme, setTheme] = useLocalStorage<ThemeMode>(STORAGE_KEYS.theme, 'dark')
+  const [theme, setTheme] = useLocalStorage<ThemeMode>(STORAGE_KEYS.theme, 'light')
   const [density, setDensity] = useLocalStorage<ViewDensity>(
     STORAGE_KEYS.density,
     'comfortable'

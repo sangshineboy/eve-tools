@@ -8,6 +8,7 @@ import {
 } from 'lucide-react'
 import type { EveTool, ViewDensity } from '../types/tool'
 import { extractHostname } from '../utils/iconMap'
+import { ToolIcon } from './ToolIcon'
 
 interface ToolCardProps {
   tool: EveTool
@@ -56,13 +57,6 @@ export function ToolCard({
   onEditCustom,
 }: ToolCardProps) {
   const serverBadge = SERVER_BADGE[tool.server]
-  const badgeColor = tool.iconColor ?? '#0ea5e9'
-  const monogram =
-    tool.shortCode ??
-    tool.name
-      .replace(/[^A-Za-z0-9\u4e00-\u9fa5]/g, '')
-      .slice(0, 2)
-      .toUpperCase()
   const isCompact = density === 'compact'
 
   return (
@@ -78,16 +72,10 @@ export function ToolCard({
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => onVisit(tool.id)}
-          className={`relative flex shrink-0 items-center justify-center rounded-xl border font-bold tracking-tight text-white shadow-sm transition group-hover:scale-[1.03] ${
-            isCompact ? 'h-9 w-9 text-xs' : 'h-11 w-11 text-sm'
-          }`}
-          style={{
-            background: `linear-gradient(135deg, ${badgeColor}, ${badgeColor}bb)`,
-            borderColor: `${badgeColor}80`,
-            boxShadow: `0 6px 16px -8px ${badgeColor}99`,
-          }}
+          className="shrink-0 transition group-hover:scale-[1.03]"
+          aria-label={`访问 ${tool.name}`}
         >
-          <span>{monogram}</span>
+          <ToolIcon tool={tool} size={isCompact ? 'md' : 'lg'} />
         </a>
 
         <div className="min-w-0 flex-1">
