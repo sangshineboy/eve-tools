@@ -60,130 +60,186 @@ export function ToolCard({
   const serverBadge = SERVER_BADGE[tool.server]
   const isCompact = density === 'compact'
 
+  const actionButtons = (
+    <>
+      {tool.isCustom && onEditCustom && (
+        <button
+          type="button"
+          onClick={() => onEditCustom(tool)}
+          title="编辑自定义工具"
+          className="rounded-md p-1 text-slate-400 opacity-70 transition hover:bg-slate-100 hover:text-sky-600 hover:opacity-100 dark:hover:bg-slate-800 dark:hover:text-sky-300"
+        >
+          <Pencil className="h-3.5 w-3.5" />
+        </button>
+      )}
+      <button
+        type="button"
+        onClick={() => onOpenDetail(tool)}
+        title="查看详细介绍与使用提示"
+        className="rounded-md p-1 text-slate-400 opacity-70 transition hover:bg-slate-100 hover:text-sky-600 hover:opacity-100 dark:hover:bg-slate-800 dark:hover:text-sky-300"
+      >
+        <Info className="h-3.5 w-3.5" />
+      </button>
+      <button
+        type="button"
+        onClick={() => onToggleFavorite(tool.id)}
+        title={isFavorite ? '取消收藏' : '加入我的收藏'}
+        aria-label={isFavorite ? '取消收藏' : '加入收藏'}
+        className={`rounded-md p-1 transition ${
+          isFavorite
+            ? 'text-amber-400 hover:bg-amber-500/15'
+            : 'text-slate-400 opacity-65 hover:bg-slate-100 hover:text-amber-400 hover:opacity-100 dark:hover:bg-slate-800'
+        }`}
+      >
+        <Star
+          className="h-3.5 w-3.5"
+          fill={isFavorite ? 'currentColor' : 'none'}
+        />
+      </button>
+    </>
+  )
+
   return (
     <article
       className={`eve-card group flex flex-col justify-between rounded-xl border border-slate-200/90 bg-white/95 hover:-translate-y-0.5 hover:border-sky-400/60 dark:border-slate-800/90 dark:bg-[#0f182a]/92 dark:hover:border-sky-400/45 dark:hover:bg-[#132037] ${
-        isCompact ? 'p-3' : 'p-4'
+        isCompact ? 'p-2.5 sm:p-3' : 'p-4'
       }`}
     >
-      {/* Top Row: Icon + Title + Quick Actions */}
-      <div className="flex items-start gap-3">
-        <a
-          href={tool.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => onVisit(tool.id)}
-          className="shrink-0 transition group-hover:scale-[1.03]"
-          aria-label={`访问 ${tool.name}`}
-        >
-          <ToolIcon tool={tool} size={isCompact ? 'md' : 'lg'} />
-        </a>
-
-        <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-1.5">
-            <a
-              href={tool.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => onVisit(tool.id)}
-              className="group/link min-w-0 flex-1 focus:outline-none"
-            >
-              <div className="flex items-center gap-1.5">
-                <h3
-                  className={`truncate font-semibold text-slate-900 transition group-hover/link:text-sky-600 dark:text-slate-100 dark:group-hover/link:text-sky-300 ${
-                    isCompact ? 'text-[13.5px]' : 'text-[14.5px]'
-                  }`}
-                >
-                  {tool.name}
-                </h3>
-                <ExternalLink className="h-3.5 w-3.5 shrink-0 text-slate-400 opacity-0 transition group-hover:opacity-100 dark:text-sky-400" />
-              </div>
-              <p className="truncate font-mono text-[11px] text-slate-400 dark:text-slate-500">
-                {extractHostname(tool.url)}
-              </p>
-            </a>
-
-            {/* Action Buttons */}
-            <div className="flex shrink-0 items-center gap-0.5">
-              {tool.isCustom && onEditCustom && (
-                <button
-                  type="button"
-                  onClick={() => onEditCustom(tool)}
-                  title="编辑自定义工具"
-                  className="rounded-md p-1 text-slate-400 opacity-70 transition hover:bg-slate-100 hover:text-sky-600 hover:opacity-100 dark:hover:bg-slate-800 dark:hover:text-sky-300"
-                >
-                  <Pencil className="h-3.5 w-3.5" />
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => onOpenDetail(tool)}
-                title="查看详细介绍与使用提示"
-                className="rounded-md p-1 text-slate-400 opacity-70 transition hover:bg-slate-100 hover:text-sky-600 hover:opacity-100 dark:hover:bg-slate-800 dark:hover:text-sky-300"
-              >
-                <Info className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => onToggleFavorite(tool.id)}
-                title={isFavorite ? '取消收藏' : '加入我的收藏'}
-                aria-label={isFavorite ? '取消收藏' : '加入收藏'}
-                className={`rounded-md p-1 transition ${
-                  isFavorite
-                    ? 'text-amber-400 hover:bg-amber-500/15'
-                    : 'text-slate-400 opacity-65 hover:bg-slate-100 hover:text-amber-400 hover:opacity-100 dark:hover:bg-slate-800'
-                }`}
-              >
-                <Star
-                  className="h-3.5 w-3.5"
-                  fill={isFavorite ? 'currentColor' : 'none'}
-                />
-              </button>
-            </div>
-          </div>
-
+      <div>
+        {/* Top Row: Icon + Title + Quick Actions */}
+        <div className={`flex items-start ${isCompact ? 'gap-2 sm:gap-3' : 'gap-3'}`}>
           <a
             href={tool.url}
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => onVisit(tool.id)}
-            className={`mt-1.5 block text-slate-600 dark:text-slate-400 ${
-              isCompact
-                ? 'line-clamp-1 text-xs leading-relaxed'
-                : 'line-clamp-2 text-[12.5px] leading-relaxed'
-            }`}
+            className="shrink-0 transition group-hover:scale-[1.03]"
+            aria-label={`访问 ${tool.name}`}
+          >
+            {isCompact ? (
+              <>
+                <span className="block sm:hidden">
+                  <ToolIcon tool={tool} size="sm" />
+                </span>
+                <span className="hidden sm:block">
+                  <ToolIcon tool={tool} size="md" />
+                </span>
+              </>
+            ) : (
+              <ToolIcon tool={tool} size="lg" />
+            )}
+          </a>
+
+          <div className="min-w-0 flex-1">
+            <div className="flex items-start justify-between gap-1.5">
+              <a
+                href={tool.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => onVisit(tool.id)}
+                className="group/link min-w-0 flex-1 focus:outline-none"
+              >
+                <div className="flex items-center gap-1">
+                  <h3
+                    className={`truncate font-semibold text-slate-900 transition group-hover/link:text-sky-600 dark:text-slate-100 dark:group-hover/link:text-sky-300 ${
+                      isCompact
+                        ? 'text-[12.5px] leading-snug sm:text-[13.5px]'
+                        : 'text-[14.5px]'
+                    }`}
+                  >
+                    {tool.name}
+                  </h3>
+                  <ExternalLink className="hidden h-3.5 w-3.5 shrink-0 text-slate-400 opacity-0 transition group-hover:opacity-100 sm:block dark:text-sky-400" />
+                </div>
+                <p
+                  className={`truncate font-mono text-slate-400 dark:text-slate-500 ${
+                    isCompact ? 'text-[10px] sm:text-[11px]' : 'text-[11px]'
+                  }`}
+                >
+                  {extractHostname(tool.url)}
+                </p>
+              </a>
+
+              {/* Action Buttons (hidden on mobile compact so title gets full width) */}
+              <div
+                className={`shrink-0 items-center gap-0.5 ${
+                  isCompact ? 'hidden sm:flex' : 'flex'
+                }`}
+              >
+                {actionButtons}
+              </div>
+            </div>
+
+            <a
+              href={tool.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => onVisit(tool.id)}
+              className={`mt-1.5 text-slate-600 dark:text-slate-400 ${
+                isCompact
+                  ? 'hidden text-xs leading-relaxed sm:line-clamp-1'
+                  : 'line-clamp-2 text-[12.5px] leading-relaxed'
+              }`}
+            >
+              {tool.description}
+            </a>
+          </div>
+        </div>
+
+        {/* Full-width 2-line description for mobile 2-column compact cards */}
+        {isCompact && (
+          <a
+            href={tool.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => onVisit(tool.id)}
+            className="mt-1.5 line-clamp-2 text-[11px] leading-snug text-slate-600 sm:hidden dark:text-slate-400"
           >
             {tool.description}
           </a>
-        </div>
+        )}
       </div>
 
       {/* Bottom Badges Row */}
       <div
-        className={`flex flex-wrap items-center justify-between gap-1.5 border-t border-slate-100 dark:border-slate-800/80 ${
-          isCompact ? 'mt-2.5 pt-2' : 'mt-3.5 pt-2.5'
+        className={`flex flex-wrap items-center justify-between gap-1 border-t border-slate-100 dark:border-slate-800/80 ${
+          isCompact ? 'mt-2 pt-1.5 sm:mt-2.5 sm:pt-2' : 'mt-3.5 pt-2.5'
         }`}
       >
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className={`flex flex-wrap items-center ${isCompact ? 'gap-1 sm:gap-1.5' : 'gap-1.5'}`}>
           <span
-            className={`inline-flex items-center rounded-md border px-1.5 py-0.5 text-[10.5px] font-medium ${serverBadge.className}`}
+            className={`inline-flex items-center rounded-md border px-1.5 py-0.5 font-medium ${
+              isCompact ? 'text-[10px] sm:text-[10.5px]' : 'text-[10.5px]'
+            } ${serverBadge.className}`}
           >
             {serverBadge.label}
           </span>
 
-          <span className="inline-flex items-center rounded-md border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-[10.5px] font-medium text-slate-600 dark:border-slate-700/80 dark:bg-slate-800/80 dark:text-slate-300">
+          <span
+            className={`inline-flex items-center rounded-md border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-medium text-slate-600 dark:border-slate-700/80 dark:bg-slate-800/80 dark:text-slate-300 ${
+              isCompact ? 'text-[10px] sm:text-[10.5px]' : 'text-[10.5px]'
+            }`}
+          >
             {LANG_LABEL[tool.language]}
           </span>
 
           {tool.platform === 'desktop' && (
-            <span className="inline-flex items-center gap-0.5 rounded-md border border-violet-500/30 bg-violet-500/12 px-1.5 py-0.5 text-[10.5px] font-medium text-violet-700 dark:text-violet-300">
+            <span
+              className={`items-center gap-0.5 rounded-md border border-violet-500/30 bg-violet-500/12 px-1.5 py-0.5 text-[10.5px] font-medium text-violet-700 dark:text-violet-300 ${
+                isCompact ? 'hidden sm:inline-flex' : 'inline-flex'
+              }`}
+            >
               <Monitor className="h-2.5 w-2.5" />
               客户端
             </span>
           )}
 
           {tool.platform === 'plugin' && (
-            <span className="inline-flex items-center gap-0.5 rounded-md border border-teal-500/30 bg-teal-500/12 px-1.5 py-0.5 text-[10.5px] font-medium text-teal-700 dark:text-teal-300">
+            <span
+              className={`items-center gap-0.5 rounded-md border border-teal-500/30 bg-teal-500/12 px-1.5 py-0.5 text-[10.5px] font-medium text-teal-700 dark:text-teal-300 ${
+                isCompact ? 'hidden sm:inline-flex' : 'inline-flex'
+              }`}
+            >
               <Plug className="h-2.5 w-2.5" />
               插件
             </span>
@@ -207,6 +263,13 @@ export function ToolCard({
             </button>
           )}
         </div>
+
+        {/* Action buttons placed cleanly in bottom-right on mobile 2-col compact */}
+        {isCompact && (
+          <div className="flex shrink-0 items-center gap-0.5 sm:hidden">
+            {actionButtons}
+          </div>
+        )}
 
         {!isCompact && tool.tags.length > 0 && (
           <div className="hidden items-center gap-1 sm:flex">

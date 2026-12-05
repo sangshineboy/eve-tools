@@ -186,6 +186,8 @@ export function App() {
         onServerFilterChange={state.setServerFilter}
         theme={state.theme}
         onToggleTheme={state.toggleTheme}
+        density={state.density}
+        onToggleDensity={state.toggleDensity}
         onOpenMobileMenu={() => setMobileMenuOpen(true)}
         onOpenAddModal={() => {
           setEditingTool(null)
@@ -324,7 +326,7 @@ export function App() {
               <div
                 className={
                   state.density === 'compact'
-                    ? 'grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4'
+                    ? 'grid grid-cols-2 gap-2 sm:gap-2.5 lg:grid-cols-3 2xl:grid-cols-4'
                     : 'grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4'
                 }
               >

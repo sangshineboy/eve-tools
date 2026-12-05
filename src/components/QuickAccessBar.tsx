@@ -94,17 +94,17 @@ export function QuickAccessBar({
             type="button"
             onClick={onToggleDensity}
             title={density === 'comfortable' ? '切换到紧凑高密度视图' : '切换到标准卡片视图'}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:border-sky-400/50 hover:text-sky-600 dark:border-slate-700/80 dark:bg-slate-900/70 dark:text-slate-300 dark:hover:text-sky-300"
+            className="hidden items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:border-sky-400/50 hover:text-sky-600 xl:inline-flex dark:border-slate-700/80 dark:bg-slate-900/70 dark:text-slate-300 dark:hover:text-sky-300"
           >
             {density === 'comfortable' ? (
               <>
-                <LayoutGrid className="h-3.5 w-3.5" />
-                <span>标准卡片</span>
+                <Rows3 className="h-3.5 w-3.5" />
+                <span>紧凑视图</span>
               </>
             ) : (
               <>
-                <Rows3 className="h-3.5 w-3.5" />
-                <span>紧凑视图</span>
+                <LayoutGrid className="h-3.5 w-3.5" />
+                <span>标准卡片</span>
               </>
             )}
           </button>
@@ -132,7 +132,7 @@ export function QuickAccessBar({
                   全部收藏 →
                 </button>
               </div>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap">
                 {favoriteTools.slice(0, 10).map((tool) => (
                   <a
                     key={tool.id}
@@ -140,11 +140,13 @@ export function QuickAccessBar({
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => onVisit(tool.id)}
-                    className="group inline-flex items-center gap-1.5 rounded-lg border border-slate-200/90 bg-slate-50/90 px-2.5 py-1 text-xs text-slate-700 transition hover:border-amber-400/60 hover:bg-amber-500/10 hover:text-slate-950 dark:border-slate-700/80 dark:bg-slate-900/75 dark:text-slate-200 dark:hover:border-amber-400/45 dark:hover:text-amber-200"
+                    className="group flex min-w-0 items-center gap-1.5 rounded-lg border border-slate-200/90 bg-slate-50/90 px-2 py-1.5 text-xs text-slate-700 transition hover:border-amber-400/60 hover:bg-amber-500/10 hover:text-slate-950 sm:inline-flex sm:px-2.5 sm:py-1 dark:border-slate-700/80 dark:bg-slate-900/75 dark:text-slate-200 dark:hover:border-amber-400/45 dark:hover:text-amber-200"
                   >
                     <ToolIcon tool={tool} size="xs" />
-                    <span className="max-w-[140px] truncate">{tool.name}</span>
-                    <ExternalLink className="h-3 w-3 opacity-0 transition group-hover:opacity-70" />
+                    <span className="min-w-0 flex-1 truncate sm:max-w-[140px] sm:flex-none">
+                      {tool.name}
+                    </span>
+                    <ExternalLink className="hidden h-3 w-3 shrink-0 opacity-0 transition group-hover:opacity-70 sm:block" />
                   </a>
                 ))}
               </div>
@@ -167,7 +169,7 @@ export function QuickAccessBar({
                   清空
                 </button>
               </div>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap">
                 {recentTools.slice(0, 8).map(({ tool, visitedAt }) => (
                   <a
                     key={tool.id}
@@ -175,11 +177,13 @@ export function QuickAccessBar({
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => onVisit(tool.id)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/90 bg-slate-50/90 px-2.5 py-1 text-xs text-slate-700 transition hover:border-cyan-400/60 hover:bg-cyan-500/10 dark:border-slate-700/80 dark:bg-slate-900/75 dark:text-slate-200 dark:hover:border-cyan-400/45 dark:hover:text-cyan-200"
+                    className="flex min-w-0 items-center justify-between gap-1 rounded-lg border border-slate-200/90 bg-slate-50/90 px-2 py-1.5 text-xs text-slate-700 transition hover:border-cyan-400/60 hover:bg-cyan-500/10 sm:inline-flex sm:justify-start sm:gap-1.5 sm:px-2.5 sm:py-1 dark:border-slate-700/80 dark:bg-slate-900/75 dark:text-slate-200 dark:hover:border-cyan-400/45 dark:hover:text-cyan-200"
                   >
-                    <ToolIcon tool={tool} size="xs" />
-                    <span className="max-w-[130px] truncate">{tool.name}</span>
-                    <span className="text-[10px] text-slate-400 dark:text-slate-500">
+                    <span className="flex min-w-0 items-center gap-1.5">
+                      <ToolIcon tool={tool} size="xs" />
+                      <span className="truncate sm:max-w-[130px]">{tool.name}</span>
+                    </span>
+                    <span className="shrink-0 text-[10px] text-slate-400 dark:text-slate-500">
                       {formatRelativeTime(visitedAt)}
                     </span>
                   </a>

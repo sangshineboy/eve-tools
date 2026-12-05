@@ -2,14 +2,16 @@ import { useEffect, useRef, useState } from 'react'
 import {
   Clock,
   DatabaseBackup,
+  LayoutGrid,
   Menu,
   Moon,
   Plus,
+  Rows3,
   Search,
   Sun,
   X,
 } from 'lucide-react'
-import type { ServerScope, ThemeMode } from '../types/tool'
+import type { ServerScope, ThemeMode, ViewDensity } from '../types/tool'
 
 interface HeaderProps {
   searchQuery: string
@@ -18,6 +20,8 @@ interface HeaderProps {
   onServerFilterChange: (s: 'any' | ServerScope) => void
   theme: ThemeMode
   onToggleTheme: () => void
+  density: ViewDensity
+  onToggleDensity: () => void
   onOpenMobileMenu: () => void
   onOpenAddModal: () => void
   onOpenDataModal: () => void
@@ -44,6 +48,8 @@ export function Header({
   onServerFilterChange,
   theme,
   onToggleTheme,
+  density,
+  onToggleDensity,
   onOpenMobileMenu,
   onOpenAddModal,
   onOpenDataModal,
@@ -257,29 +263,55 @@ export function Header({
         </div>
       </div>
 
-      {/* Mobile/Tablet Server Filter Bar */}
-      <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto border-t border-slate-200/70 px-3 py-2 xl:hidden dark:border-slate-800/80">
-        <span className="shrink-0 text-[11px] text-slate-400 dark:text-slate-500">
-          服务器：
-        </span>
-        {SERVER_OPTIONS.map((opt) => {
-          const active = serverFilter === opt.value
-          return (
-            <button
-              key={opt.value}
-              type="button"
-              onClick={() => onServerFilterChange(opt.value)}
-              className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium transition ${
-                active
-                  ? 'bg-sky-500 text-white dark:bg-sky-500/90 dark:text-slate-950'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800/80 dark:text-slate-400 dark:hover:text-slate-200'
-              }`}
-            >
-              <span className="sm:hidden">{opt.short}</span>
-              <span className="hidden sm:inline">{opt.label}</span>
-            </button>
-          )
-        })}
+      {/* Mobile/Tablet Server Filter Bar + View Density Toggle */}
+      <div className="flex items-center justify-between gap-2 border-t border-slate-200/70 px-3 py-2 xl:hidden dark:border-slate-800/80">
+        <div className="no-scrollbar flex min-w-0 items-center gap-1 overflow-x-auto sm:gap-1.5">
+          <span className="shrink-0 text-[11px] text-slate-400 dark:text-slate-500">
+            服务器：
+          </span>
+          {SERVER_OPTIONS.map((opt) => {
+            const active = serverFilter === opt.value
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => onServerFilterChange(opt.value)}
+                className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium transition ${
+                  active
+                    ? 'bg-sky-500 text-white dark:bg-sky-500/90 dark:text-slate-950'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800/80 dark:text-slate-400 dark:hover:text-slate-200'
+                }`}
+              >
+                <span className="sm:hidden">{opt.short}</span>
+                <span className="hidden sm:inline">{opt.label}</span>
+              </button>
+            )
+          })}
+        </div>
+
+        <button
+          type="button"
+          onClick={onToggleDensity}
+          title={
+            density === 'comfortable'
+              ? '切换到双排紧凑视图'
+              : '切换到标准卡片视图'
+          }
+          className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-600 transition hover:border-sky-400/50 hover:text-sky-600 sm:px-2.5 sm:text-xs dark:border-slate-700/80 dark:bg-slate-900/70 dark:text-slate-300 dark:hover:text-sky-300"
+        >
+          {density === 'comfortable' ? (
+            <>
+              <LayoutGrid className="h-3.5 w-3.5 text-sky-500 dark:text-sky-400" />
+              <span className="sm:hidden">双排紧凑</span>
+              <span className="hidden sm:inline">紧凑视图</span>
+            </>
+          ) : (
+            <>
+              <Rows3 className="h-3.5 w-3.5 text-sky-500 dark:text-sky-400" />
+              <span>标准卡片</span>
+            </>
+          )}
+        </button>
       </div>
     </header>
   )
