@@ -31,7 +31,7 @@ export function ToolSection({
     <section
       id={`cat-${category.id}`}
       data-category-section={category.id}
-      className="scroll-mt-24"
+      className="scroll-mt-28 xl:scroll-mt-20"
     >
       <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">

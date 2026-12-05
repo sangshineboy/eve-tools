@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Plus, RotateCcw, SearchX } from 'lucide-react'
+import { ExternalLink, Plus, RotateCcw, SearchX } from 'lucide-react'
 import { AddToolModal } from './components/AddToolModal'
 import { BackToTop } from './components/BackToTop'
 import { DataManagerModal } from './components/DataManagerModal'
@@ -372,7 +372,16 @@ export function App() {
                   <strong className="text-slate-700 dark:text-slate-300">
                     EVE 工具箱（New Eden Tools）
                   </strong>{' '}
-                  · 致敬菜鸟工具高密度聚合体验，献给所有新伊甸飞行员。Fly Safe o7
+                  · 致敬
+                  <a
+                    href="https://www.jyshare.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mx-0.5 font-medium text-sky-600 hover:underline dark:text-sky-400"
+                  >
+                    菜鸟工具
+                  </a>
+                  高密度聚合体验，献给所有新伊甸飞行员。Fly Safe o7
                 </p>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-400 dark:text-slate-500">
                   <span>
@@ -385,6 +394,15 @@ export function App() {
                   >
                     免责声明与国服禁/慎用名单
                   </button>
+                  <a
+                    href="https://github.com/sangshineboy/eve-tools"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-medium text-sky-600 hover:underline dark:text-sky-400"
+                  >
+                    <span>GitHub 开源仓库</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
                 </div>
               </div>
             </footer>

@@ -88,9 +88,9 @@ export function Header({
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-xl dark:border-sky-400/15 dark:bg-[#090f1d]/88">
-      <div className="mx-auto flex h-16 max-w-[1600px] items-center gap-3 px-3 sm:px-5">
+      <div className="mx-auto flex h-14 max-w-[1600px] items-center gap-2 px-3 sm:h-16 sm:gap-3 sm:px-5">
         {/* Left: Mobile Menu + Brand */}
-        <div className="flex shrink-0 items-center gap-2.5">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
           <button
             type="button"
             onClick={onOpenMobileMenu}
@@ -143,7 +143,7 @@ export function Header({
         {/* Center: Search Bar + Server Pills */}
         <div className="flex min-w-0 flex-1 items-center justify-center gap-2.5">
           <div className="relative w-full max-w-xl">
-            <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-slate-400 sm:left-3.5 dark:text-slate-500" />
             <input
               ref={inputRef}
               type="text"
@@ -155,8 +155,8 @@ export function Header({
                   inputRef.current?.blur()
                 }
               }}
-              placeholder="搜索 EVE 工具、域名、用途（如：估价、虫洞、星图、配船、KB、蓝图）..."
-              className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-100/80 pr-16 pl-10 text-sm text-slate-900 placeholder-slate-400 transition focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 focus:outline-none dark:border-slate-700/80 dark:bg-[#0e1729] dark:text-slate-100 dark:placeholder-slate-500 dark:focus:border-sky-400/70 dark:focus:bg-[#101c31]"
+              placeholder="搜索 EVE 工具、域名、用途..."
+              className="h-9 w-full rounded-xl border border-slate-200/90 bg-slate-100/80 pr-8 pl-8 text-sm text-slate-900 placeholder-slate-400 transition focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 focus:outline-none sm:h-10 sm:pr-14 sm:pl-10 dark:border-slate-700/80 dark:bg-[#0e1729] dark:text-slate-100 dark:placeholder-slate-500 dark:focus:border-sky-400/70 dark:focus:bg-[#101c31]"
             />
             {searchQuery ? (
               <button
@@ -258,7 +258,7 @@ export function Header({
       </div>
 
       {/* Mobile/Tablet Server Filter Bar */}
-      <div className="flex items-center gap-1.5 overflow-x-auto border-t border-slate-200/70 px-3 py-2 xl:hidden dark:border-slate-800/80">
+      <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto border-t border-slate-200/70 px-3 py-2 xl:hidden dark:border-slate-800/80">
         <span className="shrink-0 text-[11px] text-slate-400 dark:text-slate-500">
           服务器：
         </span>
@@ -275,7 +275,8 @@ export function Header({
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800/80 dark:text-slate-400 dark:hover:text-slate-200'
               }`}
             >
-              {opt.label}
+              <span className="sm:hidden">{opt.short}</span>
+              <span className="hidden sm:inline">{opt.label}</span>
             </button>
           )
         })}

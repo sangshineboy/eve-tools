@@ -155,12 +155,12 @@ function NeteaseRulesGrid({ compact = false }: { compact?: boolean }) {
           依据网易《星战前夜：晨曦》官方公告整理：同时运行上述软硬件可能触发动态视觉验证或不同时长的账号封禁，具体请以官方最新公告为准。欧服（CCP 宁静服）虽允许纯窗口预览与日志读取，但同样严禁按键同步、内存注入及自动化脚本。
         </span>
         <a
-          href="https://evepc.163.com/"
+          href="https://evepc.163.com/shuguang/news/official/20250311/37751_1217817.html"
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex shrink-0 items-center gap-1 font-medium text-sky-600 hover:underline dark:text-sky-400"
         >
-          <span>国服官网公告</span>
+          <span>查看网易官方原公告</span>
           <ExternalLink className="h-3 w-3" />
         </a>
       </div>
@@ -182,26 +182,26 @@ export function SafetyNoticeBanner({
       aria-label="免责声明与国服软硬件使用规范"
       className="rounded-xl border border-rose-500/30 bg-gradient-to-r from-rose-500/[0.08] via-amber-500/[0.05] to-white/90 px-4 py-3 shadow-xs backdrop-blur-sm dark:border-rose-400/25 dark:from-rose-500/12 dark:via-amber-500/[0.06] dark:to-[#0e1728]/90"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex min-w-0 flex-1 items-start gap-2.5">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex items-start gap-2.5 lg:min-w-0 lg:flex-1">
           <ShieldAlert className="mt-0.5 h-4.5 w-4.5 shrink-0 text-rose-600 dark:text-rose-400" />
-          <div className="min-w-0 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
+          <div className="min-w-0 flex-1 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
             <span className="font-bold text-rose-700 dark:text-rose-300">
               免责与防封提醒：
             </span>
-            本站仅做第三方站点/工具收录导航，
+            本站已主动不收录多开预览与频道/日志预警类高风险桌面工具，仅做网页端及离线/ESI 工具导航；
             <strong className="font-semibold text-slate-900 dark:text-white">
-              使用任何软件导致触发验证或封号均由用户自行承担责任，与本站无关
+              使用任何第三方软件导致触发验证或封号均由用户自行承担责任，与本站无关
             </strong>
-            ；网易国服已明文禁止
+            （网易国服已明文禁止
             <strong className="mx-0.5 font-semibold text-rose-700 dark:text-rose-300">
               「预警插件」
             </strong>
-            等软硬件，国服玩家使用多开/预警类桌面工具请务必谨慎。
+            等软硬件，可展开下方官方名单自查）。
           </div>
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2 lg:shrink-0">
           <button
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
@@ -315,7 +315,7 @@ export function DisclaimerModal({
                 <strong className="text-slate-900 dark:text-white">
                   仅作信息聚合与网址导航：
                 </strong>
-                本站仅整理收录 EVE Online 社区公开的网站与开源工具链接，不开发、不托管、不运营任何第三方桌面客户端软件，亦不对第三方工具的安全性、可用性与合规性作任何担保。
+                为降低账号风控隐患，本站已主动不收录多开窗口预览、频道/日志预警类桌面工具，仅整理收录公开网页工具及离线/ESI 开源项目链接；本站不开发、不托管、不运营任何第三方软件，亦不对其安全性、可用性与合规性作任何担保。
               </li>
               <li>
                 <strong className="text-rose-700 dark:text-rose-300">
@@ -323,7 +323,7 @@ export function DisclaimerModal({
                 </strong>
                 国服（网易晨曦/曙光）与欧服（CCP 宁静服）的用户协议及反作弊检测策略随时可能调整。
                 <strong>
-                  若您因下载或使用本站收录的任何第三方软件、插件或脚本（尤其是多开预览、频道/日志预警等客户端程序）导致触发安全验证、功能限制或账号封禁，相关后果由使用者本人完全承担，本站及站长概不负责，请勿向本站追责或维权。
+                  若您因下载或使用本站收录或自行获取的任何第三方软件、插件或脚本导致触发安全验证、功能限制或账号封禁，相关后果由使用者本人完全承担，本站及站长概不负责，请勿向本站追责或维权。
                 </strong>
               </li>
               <li>
@@ -345,7 +345,7 @@ export function DisclaimerModal({
         </div>
 
         {/* Footer Action */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/90 bg-slate-50/80 px-5 py-3.5 dark:border-slate-800 dark:bg-[#090f1d]/90">
+        <div className="flex flex-col gap-2.5 border-t border-slate-200/90 bg-slate-50/80 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800 dark:bg-[#090f1d]/90">
           <p className="text-[11px] text-slate-500 dark:text-slate-400">
             {requireAck
               ? '确认后将记住您的选择，不再重复弹出；您随时可在页面顶部或页脚重温本说明。'
@@ -355,7 +355,7 @@ export function DisclaimerModal({
           <button
             type="button"
             onClick={requireAck ? onAccept : onClose}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-rose-500/25 transition hover:bg-rose-500 dark:bg-rose-500 dark:hover:bg-rose-400"
+            className="inline-flex w-full shrink-0 items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm shadow-rose-500/25 transition hover:bg-rose-500 sm:w-auto sm:py-2 dark:bg-rose-500 dark:hover:bg-rose-400"
           >
             <CheckCircle2 className="h-4 w-4" />
             <span>

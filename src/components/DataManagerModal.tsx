@@ -171,7 +171,7 @@ export function DataManagerModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-sky-400/25 dark:bg-[#0d1526]"
+        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-sky-400/25 dark:bg-[#0d1526]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-slate-200/80 px-5 py-4 dark:border-slate-800">
@@ -337,7 +337,7 @@ export function DataManagerModal({
                 恢复默认收藏与清空自定义工具
               </button>
             ) : (
-              <div className="flex items-center justify-between gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 p-3">
                 <span className="text-xs text-rose-700 dark:text-rose-300">
                   确定清空自定义工具并重置收藏吗？
                 </span>

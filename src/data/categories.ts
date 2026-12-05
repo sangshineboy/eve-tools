@@ -43,9 +43,9 @@ export const TOOL_CATEGORIES: ToolCategory[] = [
   },
   {
     id: 'character',
-    name: '角色助手与多开工具',
-    shortName: '助手多开',
-    description: '多开窗口预览、技能规划、资产统计、频道预警与综合桌面工具箱',
+    name: '角色与资产管理',
+    shortName: '角色资产',
+    description: '技能队列监控、长期技能规划、多角色资产统计与工业财务账本',
     icon: 'Cpu',
     accentClass: 'text-violet-400 bg-violet-500/12 border-violet-500/25',
   },

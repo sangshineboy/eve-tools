@@ -32,7 +32,7 @@ const MAX_RECENT_ITEMS = 16
 export function useEveToolsState() {
   const [favorites, setFavorites] = useLocalStorage<string[]>(
     STORAGE_KEYS.favorites,
-    ['ceve-market', 'janice', 'dotlan', 'zkillboard', 'huiji-wiki', 'eve-o-preview']
+    ['ceve-market', 'janice', 'dotlan', 'zkillboard', 'huiji-wiki', 'pyfa']
   )
   const [recents, setRecents] = useLocalStorage<RecentVisit[]>(
     STORAGE_KEYS.recents,
@@ -263,7 +263,7 @@ export function useEveToolsState() {
   )
 
   const resetAllLocalData = useCallback(() => {
-    setFavorites(['ceve-market', 'janice', 'dotlan', 'zkillboard', 'huiji-wiki', 'eve-o-preview'])
+    setFavorites(['ceve-market', 'janice', 'dotlan', 'zkillboard', 'huiji-wiki', 'pyfa'])
     setRecents([])
     setCustomTools([])
   }, [setFavorites, setRecents, setCustomTools])

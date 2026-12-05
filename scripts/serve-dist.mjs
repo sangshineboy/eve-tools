@@ -1,0 +1,202 @@
+import { execFile, spawnSync } from 'node:child_process'
+import fs from 'node:fs'
+import http from 'node:http'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = path.dirname(__filename)
+const ROOT_DIR = path.resolve(__dirname, '..')
+const DIST_DIR = path.join(ROOT_DIR, 'dist')
+const HOST = '127.0.0.1'
+const PREFERRED_PORT = 4173
+const PING_PATH = '/__eve-tools-ping'
+const PING_BODY = 'eve-tools-ok'
+const NO_OPEN = process.argv.includes('--no-open')
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.mjs': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.ttf': 'font/ttf',
+  '.txt': 'text/plain; charset=utf-8',
+}
+
+function openBrowser(url) {
+  if (NO_OPEN) return
+  if (process.platform === 'win32') {
+    execFile('cmd.exe', ['/c', 'start', '', url], { windowsHide: true })
+  } else if (process.platform === 'darwin') {
+    execFile('open', [url])
+  } else {
+    execFile('xdg-open', [url])
+  }
+}
+
+function ensureDistExists() {
+  const indexHtml = path.join(DIST_DIR, 'index.html')
+  if (fs.existsSync(indexHtml)) return true
+
+  console.log('未检测到 dist 构建产物，正在自动执行首次构建...')
+  const cmd = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm'
+  const res = spawnSync(cmd, ['build'], {
+    cwd: ROOT_DIR,
+    stdio: 'inherit',
+    shell: false,
+  })
+  if (res.status === 0 && fs.existsSync(indexHtml)) {
+    return true
+  }
+
+  console.error('自动构建失败，请先在项目目录手动运行 pnpm build。')
+  return false
+}
+
+function checkExistingServer(port) {
+  return new Promise((resolve) => {
+    const req = http.get(
+      { host: HOST, port, path: PING_PATH, timeout: 600 },
+      (res) => {
+        let data = ''
+        res.on('data', (chunk) => {
+          data += chunk
+        })
+        res.on('end', () => {
+          resolve(res.statusCode === 200 && data.trim() === PING_BODY)
+        })
+      }
+    )
+    req.on('error', () => resolve(false))
+    req.on('timeout', () => {
+      req.destroy()
+      resolve(false)
+    })
+  })
+}
+
+function resolveFilePath(urlPathname) {
+  let decoded = '/'
+  try {
+    decoded = decodeURIComponent(urlPathname)
+  } catch {
+    return null
+  }
+  const relative = decoded === '/' ? 'index.html' : decoded.replace(/^\/+/, '')
+  const candidate = path.resolve(DIST_DIR, relative)
+  const normalizedDist = path.resolve(DIST_DIR)
+  if (
+    candidate !== normalizedDist &&
+    !candidate.startsWith(normalizedDist + path.sep)
+  ) {
+    return null
+  }
+  if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+    return candidate
+  }
+  const indexFallback = path.join(DIST_DIR, 'index.html')
+  return fs.existsSync(indexFallback) ? indexFallback : null
+}
+
+function createStaticServer() {
+  return http.createServer((req, res) => {
+    const rawUrl = req.url || '/'
+    const pathname = rawUrl.split('?')[0]
+
+    if (pathname === PING_PATH) {
+      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' })
+      res.end(PING_BODY)
+      return
+    }
+
+    const filePath = resolveFilePath(pathname)
+    if (!filePath) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' })
+      res.end('Not Found')
+      return
+    }
+
+    const ext = path.extname(filePath).toLowerCase()
+    const contentType = MIME_TYPES[ext] || 'application/octet-stream'
+    res.writeHead(200, {
+      'Content-Type': contentType,
+      'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=3600',
+    })
+    fs.createReadStream(filePath).pipe(res)
+  })
+}
+
+function listenOnPort(server, port) {
+  return new Promise((resolve, reject) => {
+    const onError = (err) => {
+      server.off('listening', onListening)
+      reject(err)
+    }
+    const onListening = () => {
+      server.off('error', onError)
+      const addr = server.address()
+      resolve(typeof addr === 'object' && addr ? addr.port : port)
+    }
+    server.once('error', onError)
+    server.once('listening', onListening)
+    server.listen(port, HOST)
+  })
+}
+
+async function main() {
+  if (!ensureDistExists()) {
+    process.exit(1)
+  }
+
+  // If our EVE 工具箱 server is already running on the preferred port, just open it
+  if (await checkExistingServer(PREFERRED_PORT)) {
+    const url = `http://${HOST}:${PREFERRED_PORT}/`
+    console.log(`检测到 EVE 工具箱已在运行：${url}`)
+    console.log('已为你重新打开浏览器页面。')
+    openBrowser(url)
+    return
+  }
+
+  const server = createStaticServer()
+  let activePort = null
+
+  for (let p = PREFERRED_PORT; p <= PREFERRED_PORT + 20; p++) {
+    try {
+      activePort = await listenOnPort(server, p)
+      break
+    } catch (err) {
+      if (err && err.code === 'EADDRINUSE') {
+        continue
+      }
+      throw err
+    }
+  }
+
+  if (activePort === null) {
+    activePort = await listenOnPort(server, 0)
+  }
+
+  const url = `http://${HOST}:${activePort}/`
+  console.log('==================================================')
+  console.log('  EVE 工具箱（New Eden Tools）本地服务已启动')
+  console.log(`  访问地址：${url}`)
+  console.log('  提示：关闭本窗口或按 Ctrl+C 即可停止本地服务')
+  console.log('==================================================')
+
+  openBrowser(url)
+}
+
+main().catch((err) => {
+  console.error('启动失败：', err)
+  process.exit(1)
+})
