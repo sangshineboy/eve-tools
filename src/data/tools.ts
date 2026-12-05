@@ -859,7 +859,11 @@ export const DEFAULT_EVE_TOOLS: EveTool[] = [
     id: 'guide-to-new-eden',
     name: '新伊甸漫游指南（国服助手）',
     enName: 'The Guide To The New Eden',
-    url: 'https://github.com/The-Guide-To-The-New-Eden/The-Guide-To-The-New-Eden',
+    url: 'https://github.com/qedsd/TheGuideToTheNewEden',
+    backupUrls: [
+      { label: 'Releases 下载页', url: 'https://github.com/qedsd/TheGuideToTheNewEden/releases' },
+      { label: '作者主页', url: 'https://qedsd.cn/' },
+    ],
     category: 'character',
     description: '国人开源的现代 EVE 综合桌面工具箱，集成国服查价、频道预警、多开预览与星图。',
     detail:
