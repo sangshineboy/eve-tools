@@ -15,6 +15,7 @@ import { Sidebar } from './components/Sidebar'
 import { ToolCard } from './components/ToolCard'
 import { ToolDetailModal } from './components/ToolDetailModal'
 import { ToolSection } from './components/ToolSection'
+import { VisitorStats } from './components/VisitorStats'
 import { TOOL_CATEGORIES } from './data/categories'
 import { useEveToolsState } from './hooks/useEveToolsState'
 import type { CategoryId, EveTool } from './types/tool'
@@ -385,27 +386,37 @@ export function App() {
                   </a>
                   高密度聚合体验，献给所有新伊甸飞行员。Fly Safe o7
                 </p>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-400 dark:text-slate-500">
-                  <span>
-                    EVE Online 及相关商标归 CCP hf. 所有，本站仅做工具导航，使用任何第三方软件的封号与风控风险由使用者自负。
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setDisclaimerModalOpen(true)}
-                    className="font-medium text-rose-600 hover:underline dark:text-rose-400"
-                  >
-                    免责声明与国服禁/慎用名单
-                  </button>
-                  <a
-                    href="https://github.com/sangshineboy/eve-tools"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-medium text-sky-600 hover:underline dark:text-sky-400"
-                  >
-                    <span>GitHub 开源仓库</span>
-                    <ExternalLink className="h-3 w-3" />
-                  </a>
-                </div>
+                <VisitorStats />
+              </div>
+              <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-400 dark:text-slate-500">
+                <span>
+                  EVE Online 及相关商标归 CCP hf. 所有，本站仅做工具导航，使用任何第三方软件的封号与风控风险由使用者自负。
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setDisclaimerModalOpen(true)}
+                  className="font-medium text-rose-600 hover:underline dark:text-rose-400"
+                >
+                  免责声明与国服禁/慎用名单
+                </button>
+                <a
+                  href="https://www.bilibili.com/video/BV1RJkez1E9f"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-medium text-pink-600 hover:underline dark:text-pink-400"
+                >
+                  <span>使用教程（B站）</span>
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+                <a
+                  href="https://github.com/sangshineboy/eve-tools"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-medium text-sky-600 hover:underline dark:text-sky-400"
+                >
+                  <span>GitHub 开源仓库</span>
+                  <ExternalLink className="h-3 w-3" />
+                </a>
               </div>
             </footer>
           </div>

@@ -5,6 +5,7 @@ import {
   LayoutGrid,
   Menu,
   Moon,
+  PlayCircle,
   Plus,
   Rows3,
   Search,
@@ -212,6 +213,17 @@ export function Header({
 
         {/* Right: EVE Clock + Actions */}
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <a
+            href="https://www.bilibili.com/video/BV1RJkez1E9f"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="前往 B 站观看 EVE 工具箱视频使用教程"
+            className="hidden h-9 items-center gap-1.5 rounded-lg border border-pink-500/35 bg-pink-500/10 px-2.5 text-xs font-medium text-pink-600 transition hover:bg-pink-500/18 md:inline-flex dark:border-pink-400/35 dark:bg-pink-500/15 dark:text-pink-300 dark:hover:bg-pink-500/25"
+          >
+            <PlayCircle className="h-4 w-4" />
+            <span>使用教程</span>
+          </a>
+
           <button
             type="button"
             onClick={onOpenClockModal}

@@ -3,7 +3,9 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  ExternalLink,
   LayoutGrid,
+  PlayCircle,
   Sparkles,
   X,
 } from 'lucide-react'
@@ -215,9 +217,28 @@ export function Sidebar({
           </nav>
         </div>
 
-        {/* Desktop Collapse Footer */}
-        {!isMobile && (
-          <div className="border-t border-slate-200/80 p-2.5 dark:border-slate-800/90">
+        {/* Tutorial Link + Desktop Collapse Footer */}
+        <div className="space-y-1.5 border-t border-slate-200/80 p-2.5 dark:border-slate-800/90">
+          <a
+            href="https://www.bilibili.com/video/BV1RJkez1E9f"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => {
+              if (isMobile) onCloseMobile()
+            }}
+            title="前往 B 站观看 EVE 工具箱视频使用教程"
+            className={`flex w-full items-center rounded-lg border border-pink-500/30 bg-pink-500/8 px-2.5 py-2 text-xs font-medium text-pink-600 transition hover:bg-pink-500/15 dark:border-pink-400/30 dark:bg-pink-500/12 dark:text-pink-300 dark:hover:bg-pink-500/20 ${
+              isCollapsed ? 'justify-center' : 'justify-between gap-2'
+            }`}
+          >
+            <span className="flex min-w-0 items-center gap-2">
+              <PlayCircle className="h-4 w-4 shrink-0" />
+              {!isCollapsed && <span className="truncate">B 站视频使用教程</span>}
+            </span>
+            {!isCollapsed && <ExternalLink className="h-3 w-3 shrink-0 opacity-75" />}
+          </a>
+
+          {!isMobile && (
             <button
               type="button"
               onClick={onToggleCollapse}
@@ -232,8 +253,8 @@ export function Sidebar({
                 </>
               )}
             </button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     )
   }
