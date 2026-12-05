@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
+  AlertTriangle,
   Check,
   Copy,
   ExternalLink,
@@ -139,6 +140,16 @@ export function ToolDetailModal({
               {tool.detail || tool.description}
             </p>
           </div>
+
+          {tool.riskWarning && (
+            <div className="flex items-start gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3.5 text-xs leading-relaxed text-rose-800 dark:text-rose-200/95">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-500 dark:text-rose-400" />
+              <div>
+                <span className="font-semibold">安全与封号风险提示：</span>
+                {tool.riskWarning}
+              </div>
+            </div>
+          )}
 
           {tool.tips && (
             <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/25 bg-amber-500/8 p-3.5 text-xs leading-relaxed text-amber-800 dark:text-amber-200/90">

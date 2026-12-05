@@ -6,6 +6,11 @@ import { DataManagerModal } from './components/DataManagerModal'
 import { EveClockModal } from './components/EveClockModal'
 import { Header } from './components/Header'
 import { QuickAccessBar } from './components/QuickAccessBar'
+import {
+  DISCLAIMER_STORAGE_KEY,
+  DisclaimerModal,
+  SafetyNoticeBanner,
+} from './components/SafetyDisclaimer'
 import { Sidebar } from './components/Sidebar'
 import { ToolCard } from './components/ToolCard'
 import { ToolDetailModal } from './components/ToolDetailModal'
@@ -27,6 +32,26 @@ export function App() {
   const [editingTool, setEditingTool] = useState<EveTool | null>(null)
   const [dataModalOpen, setDataModalOpen] = useState(false)
   const [clockModalOpen, setClockModalOpen] = useState(false)
+  const [disclaimerAccepted, setDisclaimerAccepted] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem(DISCLAIMER_STORAGE_KEY) === '1'
+    } catch {
+      return false
+    }
+  })
+  const [disclaimerModalOpen, setDisclaimerModalOpen] = useState<boolean>(
+    () => !disclaimerAccepted
+  )
+
+  const handleAcceptDisclaimer = () => {
+    setDisclaimerAccepted(true)
+    setDisclaimerModalOpen(false)
+    try {
+      window.localStorage.setItem(DISCLAIMER_STORAGE_KEY, '1')
+    } catch {
+      // Ignore storage errors in restricted browsing modes
+    }
+  }
 
   // Group filtered tools by category when displaying categorized stream
   const toolsByCategory = useMemo(() => {
@@ -236,6 +261,11 @@ export function App() {
               </div>
             )}
 
+            {/* Safety Disclaimer & NetEase Official Rules Banner */}
+            <SafetyNoticeBanner
+              onOpenDisclaimerModal={() => setDisclaimerModalOpen(true)}
+            />
+
             {/* Quick filters + Favorites/Recent shelf */}
             <QuickAccessBar
               totalVisible={state.filteredTools.length}
@@ -344,9 +374,18 @@ export function App() {
                   </strong>{' '}
                   · 致敬菜鸟工具高密度聚合体验，献给所有新伊甸飞行员。Fly Safe o7
                 </p>
-                <p className="text-[11px] text-slate-400 dark:text-slate-500">
-                  EVE Online 及相关商标归 CCP hf. 所有，本站仅做玩家工具聚合导航，不收集任何账号信息。
-                </p>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-400 dark:text-slate-500">
+                  <span>
+                    EVE Online 及相关商标归 CCP hf. 所有，本站仅做工具导航，使用任何第三方软件的封号与风控风险由使用者自负。
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setDisclaimerModalOpen(true)}
+                    className="font-medium text-rose-600 hover:underline dark:text-rose-400"
+                  >
+                    免责声明与国服禁/慎用名单
+                  </button>
+                </div>
               </div>
             </footer>
           </div>
@@ -399,6 +438,13 @@ export function App() {
       <EveClockModal
         open={clockModalOpen}
         onClose={() => setClockModalOpen(false)}
+      />
+
+      <DisclaimerModal
+        open={disclaimerModalOpen}
+        requireAck={!disclaimerAccepted}
+        onAccept={handleAcceptDisclaimer}
+        onClose={() => setDisclaimerModalOpen(false)}
       />
 
       <BackToTop />

@@ -1,4 +1,5 @@
 import {
+  AlertTriangle,
   ExternalLink,
   Info,
   Monitor,
@@ -192,6 +193,18 @@ export function ToolCard({
             <span className="inline-flex items-center rounded-md border border-fuchsia-500/30 bg-fuchsia-500/12 px-1.5 py-0.5 text-[10.5px] font-medium text-fuchsia-700 dark:text-fuchsia-300">
               自定义
             </span>
+          )}
+
+          {tool.riskWarning && (
+            <button
+              type="button"
+              onClick={() => onOpenDetail(tool)}
+              title={tool.riskWarning}
+              className="inline-flex items-center gap-0.5 rounded-md border border-rose-500/35 bg-rose-500/12 px-1.5 py-0.5 text-[10.5px] font-medium text-rose-700 transition hover:bg-rose-500/20 dark:text-rose-300"
+            >
+              <AlertTriangle className="h-2.5 w-2.5" />
+              {tool.riskBadge || '风险提示'}
+            </button>
           )}
         </div>
 

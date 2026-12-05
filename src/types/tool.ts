@@ -34,6 +34,8 @@ export interface EveTool {
   description: string
   detail?: string
   tips?: string
+  riskBadge?: string
+  riskWarning?: string
   server: ServerScope
   serverNote?: string
   language: ToolLanguage
