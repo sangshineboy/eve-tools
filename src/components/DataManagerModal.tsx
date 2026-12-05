@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import {
   Check,
+  ClipboardPaste,
   Copy,
   Download,
   RotateCcw,
@@ -8,6 +9,21 @@ import {
   X,
 } from 'lucide-react'
 import type { BackupPayload } from '../types/tool'
+
+function parseBackupPayload(raw: string): BackupPayload {
+  const parsed = JSON.parse(raw.trim()) as Partial<BackupPayload>
+  if (
+    !parsed ||
+    typeof parsed !== 'object' ||
+    Array.isArray(parsed) ||
+    (!Array.isArray(parsed.favorites) &&
+      !Array.isArray(parsed.recents) &&
+      !Array.isArray(parsed.customTools))
+  ) {
+    throw new Error('Invalid backup payload')
+  }
+  return parsed as BackupPayload
+}
 
 interface DataManagerModalProps {
   open: boolean
@@ -31,18 +47,23 @@ export function DataManagerModal({
   onReset,
 }: DataManagerModalProps) {
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const pasteTextareaRef = useRef<HTMLTextAreaElement>(null)
   const [statusMessage, setStatusMessage] = useState<{
     type: 'success' | 'error'
     text: string
   } | null>(null)
   const [confirmReset, setConfirmReset] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [pastePanelOpen, setPastePanelOpen] = useState(false)
+  const [pasteText, setPasteText] = useState('')
 
   useEffect(() => {
     if (!open) return
     setStatusMessage(null)
     setConfirmReset(false)
     setCopied(false)
+    setPastePanelOpen(false)
+    setPasteText('')
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
     }
@@ -51,6 +72,20 @@ export function DataManagerModal({
   }, [open, onClose])
 
   if (!open) return null
+
+  const applyBackupJson = (raw: string, successText: string, errorText: string) => {
+    try {
+      const parsed = parseBackupPayload(raw)
+      onImport(parsed)
+      setPastePanelOpen(false)
+      setPasteText('')
+      setStatusMessage({ type: 'success', text: successText })
+      return true
+    } catch {
+      setStatusMessage({ type: 'error', text: errorText })
+      return false
+    }
+  }
 
   const handleDownloadJson = () => {
     const payload = onExport()
@@ -75,8 +110,44 @@ export function DataManagerModal({
       setStatusMessage({ type: 'success', text: '已复制备份 JSON 到剪贴板。' })
       window.setTimeout(() => setCopied(false), 1800)
     } catch {
-      setStatusMessage({ type: 'error', text: '复制失败，请使用导出文件功能。' })
+      setStatusMessage({ type: 'error', text: '复制失败，请使用导出备份文件功能。' })
     }
+  }
+
+  const handlePasteJson = async () => {
+    if (pastePanelOpen) {
+      setPastePanelOpen(false)
+      return
+    }
+    if (navigator.clipboard?.readText) {
+      try {
+        const clipText = (await navigator.clipboard.readText()).trim()
+        if (clipText) {
+          const ok = applyBackupJson(
+            clipText,
+            '已从剪贴板粘贴 JSON 并恢复备份，收藏夹与自定义工具已同步。',
+            '剪贴板内容不是有效的 EVE 工具箱备份 JSON，请在下方手动粘贴。'
+          )
+          if (ok) return
+        }
+      } catch {
+        // 剪贴板读取受限或未授权时，展开手动粘贴输入框
+      }
+    }
+    setPastePanelOpen(true)
+    window.setTimeout(() => pasteTextareaRef.current?.focus(), 0)
+  }
+
+  const handleConfirmManualPaste = () => {
+    if (!pasteText.trim()) {
+      setStatusMessage({ type: 'error', text: '请先粘贴备份 JSON 内容。' })
+      return
+    }
+    applyBackupJson(
+      pasteText,
+      'JSON 备份恢复成功，收藏夹与自定义工具已同步。',
+      'JSON 格式无效，请粘贴由 EVE 工具箱复制或导出的备份内容。'
+    )
   }
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -84,24 +155,12 @@ export function DataManagerModal({
     if (!file) return
     const reader = new FileReader()
     reader.onload = () => {
-      try {
-        const parsed = JSON.parse(String(reader.result)) as BackupPayload
-        if (!parsed || typeof parsed !== 'object') {
-          throw new Error('Invalid format')
-        }
-        onImport(parsed)
-        setStatusMessage({
-          type: 'success',
-          text: '备份数据导入成功，收藏夹与自定义工具已同步恢复。',
-        })
-      } catch {
-        setStatusMessage({
-          type: 'error',
-          text: '文件格式无效，请选择由 EVE 工具箱导出的 JSON 备份文件。',
-        })
-      } finally {
-        if (fileInputRef.current) fileInputRef.current.value = ''
-      }
+      applyBackupJson(
+        String(reader.result ?? ''),
+        '备份数据导入成功，收藏夹与自定义工具已同步恢复。',
+        '文件格式无效，请选择由 EVE 工具箱导出的 JSON 备份文件。'
+      )
+      if (fileInputRef.current) fileInputRef.current.value = ''
     }
     reader.readAsText(file)
   }
@@ -112,7 +171,7 @@ export function DataManagerModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-sky-400/25 dark:bg-[#0d1526]"
+        className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-sky-400/25 dark:bg-[#0d1526]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-slate-200/80 px-5 py-4 dark:border-slate-800">
@@ -176,25 +235,16 @@ export function DataManagerModal({
           )}
 
           {/* Export / Import Buttons */}
-          <div className="space-y-2">
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={handleDownloadJson}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-sky-500 px-3 py-2.5 text-xs font-semibold text-white shadow-sm shadow-sky-500/20 hover:bg-sky-400 dark:text-slate-950"
-              >
-                <Download className="h-3.5 w-3.5" />
-                导出备份文件
-              </button>
-
+          <div className="space-y-2.5">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <button
                 type="button"
                 onClick={handleCopyJson}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-medium text-slate-700 hover:border-sky-400 hover:text-sky-600 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-sky-500 px-3 py-2.5 text-xs font-semibold text-white shadow-sm shadow-sky-500/20 transition hover:bg-sky-400 dark:text-slate-950"
               >
                 {copied ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-emerald-500" />
+                    <Check className="h-3.5 w-3.5" />
                     已复制 JSON
                   </>
                 ) : (
@@ -204,7 +254,48 @@ export function DataManagerModal({
                   </>
                 )}
               </button>
+
+              <button
+                type="button"
+                onClick={handlePasteJson}
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-medium text-slate-700 transition hover:border-sky-400 hover:text-sky-600 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:border-sky-400/60 dark:hover:text-sky-300"
+              >
+                <ClipboardPaste className="h-3.5 w-3.5" />
+                粘贴 JSON
+              </button>
             </div>
+
+            {pastePanelOpen && (
+              <div className="space-y-2 rounded-xl border border-sky-400/35 bg-slate-50/90 p-3 dark:bg-[#090f1d]">
+                <textarea
+                  ref={pasteTextareaRef}
+                  rows={4}
+                  value={pasteText}
+                  onChange={(e) => setPasteText(e.target.value)}
+                  placeholder="在此粘贴之前复制的备份 JSON 内容（Ctrl+V）..."
+                  className="w-full resize-none rounded-lg border border-slate-200 bg-white px-2.5 py-2 font-mono text-xs text-slate-800 placeholder-slate-400 focus:border-sky-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900/90 dark:text-slate-200 dark:placeholder-slate-500"
+                />
+                <div className="flex justify-end gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPastePanelOpen(false)
+                      setPasteText('')
+                    }}
+                    className="rounded-lg px-2.5 py-1 text-xs text-slate-500 hover:bg-slate-200/60 dark:text-slate-400 dark:hover:bg-slate-800"
+                  >
+                    取消
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleConfirmManualPaste}
+                    className="rounded-lg bg-sky-500 px-3 py-1 text-xs font-semibold text-white hover:bg-sky-400 dark:text-slate-950"
+                  >
+                    确认恢复
+                  </button>
+                </div>
+              </div>
+            )}
 
             <input
               ref={fileInputRef}
@@ -213,14 +304,25 @@ export function DataManagerModal({
               onChange={handleFileChange}
               className="hidden"
             />
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 px-3 py-2.5 text-xs font-medium text-slate-700 transition hover:border-sky-400 hover:text-sky-600 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-300 dark:hover:border-sky-400/60 dark:hover:text-sky-300"
-            >
-              <Upload className="h-3.5 w-3.5" />
-              从本地 JSON 文件恢复备份
-            </button>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={handleDownloadJson}
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-medium text-slate-700 transition hover:border-sky-400 hover:text-sky-600 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:border-sky-400/60 dark:hover:text-sky-300"
+              >
+                <Download className="h-3.5 w-3.5" />
+                导出备份文件
+              </button>
+
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 px-3 py-2.5 text-xs font-medium text-slate-700 transition hover:border-sky-400 hover:text-sky-600 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-300 dark:hover:border-sky-400/60 dark:hover:text-sky-300"
+              >
+                <Upload className="h-3.5 w-3.5" />
+                从本地 JSON 文件恢复备份
+              </button>
+            </div>
           </div>
 
           {/* Reset Danger Zone */}
