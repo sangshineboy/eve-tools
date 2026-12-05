@@ -5,6 +5,7 @@ import {
   Clock,
   ExternalLink,
   LayoutGrid,
+  MessageSquarePlus,
   PlayCircle,
   Sparkles,
   X,
@@ -28,6 +29,7 @@ interface SidebarProps {
   onCloseMobile: () => void
   onSelectSpecialNav: (nav: 'all' | 'favorites' | 'recent' | 'custom') => void
   onSelectCategory: (categoryId: CategoryId) => void
+  onOpenFeedback: () => void
 }
 
 export function Sidebar({
@@ -44,6 +46,7 @@ export function Sidebar({
   onCloseMobile,
   onSelectSpecialNav,
   onSelectCategory,
+  onOpenFeedback,
 }: SidebarProps) {
   const quickItems: {
     id: 'all' | 'favorites' | 'recent' | 'custom'
@@ -217,7 +220,7 @@ export function Sidebar({
           </nav>
         </div>
 
-        {/* Tutorial Link + Desktop Collapse Footer */}
+        {/* Tutorial + Feedback + Desktop Collapse Footer */}
         <div className="space-y-1.5 border-t border-slate-200/80 p-2.5 dark:border-slate-800/90">
           <a
             href="https://www.bilibili.com/video/BV1RJkez1E9f"
@@ -237,6 +240,28 @@ export function Sidebar({
             </span>
             {!isCollapsed && <ExternalLink className="h-3 w-3 shrink-0 opacity-75" />}
           </a>
+
+          <button
+            type="button"
+            onClick={() => {
+              onOpenFeedback()
+              if (isMobile) onCloseMobile()
+            }}
+            title="投稿新站点、加入 QQ 反馈群或提交问题反馈"
+            className={`flex w-full items-center rounded-lg border border-sky-500/30 bg-sky-500/8 px-2.5 py-2 text-xs font-medium text-sky-700 transition hover:bg-sky-500/15 dark:border-sky-400/30 dark:bg-sky-500/12 dark:text-sky-300 dark:hover:bg-sky-500/20 ${
+              isCollapsed ? 'justify-center' : 'justify-between gap-2'
+            }`}
+          >
+            <span className="flex min-w-0 items-center gap-2">
+              <MessageSquarePlus className="h-4 w-4 shrink-0" />
+              {!isCollapsed && <span className="truncate">投稿 / 问题反馈</span>}
+            </span>
+            {!isCollapsed && (
+              <span className="shrink-0 rounded bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-sky-700 dark:text-sky-200">
+                QQ群
+              </span>
+            )}
+          </button>
 
           {!isMobile && (
             <button

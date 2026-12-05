@@ -4,6 +4,7 @@ import { AddToolModal } from './components/AddToolModal'
 import { BackToTop } from './components/BackToTop'
 import { DataManagerModal } from './components/DataManagerModal'
 import { EveClockModal } from './components/EveClockModal'
+import { FeedbackModal } from './components/FeedbackModal'
 import { Header } from './components/Header'
 import { QuickAccessBar } from './components/QuickAccessBar'
 import {
@@ -33,6 +34,7 @@ export function App() {
   const [editingTool, setEditingTool] = useState<EveTool | null>(null)
   const [dataModalOpen, setDataModalOpen] = useState(false)
   const [clockModalOpen, setClockModalOpen] = useState(false)
+  const [feedbackModalOpen, setFeedbackModalOpen] = useState(false)
   const [disclaimerAccepted, setDisclaimerAccepted] = useState<boolean>(() => {
     try {
       return window.localStorage.getItem(DISCLAIMER_STORAGE_KEY) === '1'
@@ -215,6 +217,7 @@ export function App() {
           onCloseMobile={() => setMobileMenuOpen(false)}
           onSelectSpecialNav={handleSelectSpecialNav}
           onSelectCategory={handleSelectCategory}
+          onOpenFeedback={() => setFeedbackModalOpen(true)}
         />
 
         <main className="min-w-0 flex-1 px-4 py-5 sm:px-6 lg:px-7">
@@ -408,6 +411,13 @@ export function App() {
                   <span>使用教程（B站）</span>
                   <ExternalLink className="h-3 w-3" />
                 </a>
+                <button
+                  type="button"
+                  onClick={() => setFeedbackModalOpen(true)}
+                  className="font-medium text-sky-600 hover:underline dark:text-sky-400"
+                >
+                  投稿 / 反馈（QQ群 684345223）
+                </button>
                 <a
                   href="https://github.com/sangshineboy/eve-tools"
                   target="_blank"
@@ -469,6 +479,11 @@ export function App() {
       <EveClockModal
         open={clockModalOpen}
         onClose={() => setClockModalOpen(false)}
+      />
+
+      <FeedbackModal
+        open={feedbackModalOpen}
+        onClose={() => setFeedbackModalOpen(false)}
       />
 
       <DisclaimerModal
