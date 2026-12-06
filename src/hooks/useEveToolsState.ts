@@ -11,12 +11,17 @@ import type {
   ViewDensity,
 } from '../types/tool'
 import { useLocalStorage } from './useLocalStorage'
+import {
+  applyThemeToDocument,
+  readSyncedTheme,
+  subscribeThemeSync,
+  writeSyncedTheme,
+} from '../utils/theme'
 
 const STORAGE_KEYS = {
   favorites: 'eve-tools:favorites:v1',
   recents: 'eve-tools:recents:v1',
   customTools: 'eve-tools:custom-tools:v1',
-  theme: 'eve-tools:theme:v1',
   density: 'eve-tools:density:v1',
 } as const
 
@@ -42,7 +47,7 @@ export function useEveToolsState() {
     STORAGE_KEYS.customTools,
     []
   )
-  const [theme, setTheme] = useLocalStorage<ThemeMode>(STORAGE_KEYS.theme, 'light')
+  const [theme, setTheme] = useState<ThemeMode>(readSyncedTheme)
   const [density, setDensity] = useLocalStorage<ViewDensity>(
     STORAGE_KEYS.density,
     'comfortable'
@@ -53,15 +58,14 @@ export function useEveToolsState() {
   const [quickFilter, setQuickFilter] = useState<QuickFilterMode>('all')
   const [activeNav, setActiveNav] = useState<NavSection>('all')
 
-  // Sync dark/light class to <html>
+  // Sync dark/light class to <html> & listen for cross-site / bfcache theme changes
   useEffect(() => {
-    const root = document.documentElement
-    if (theme === 'dark') {
-      root.classList.add('dark')
-    } else {
-      root.classList.remove('dark')
-    }
+    applyThemeToDocument(theme)
   }, [theme])
+
+  useEffect(() => {
+    return subscribeThemeSync(setTheme)
+  }, [])
 
   const allTools = useMemo<EveTool[]>(
     () => [...customTools, ...DEFAULT_EVE_TOOLS],
@@ -269,8 +273,13 @@ export function useEveToolsState() {
   }, [setFavorites, setRecents, setCustomTools])
 
   const toggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
-  }, [setTheme])
+    setTheme((prev) => {
+      const next: ThemeMode = prev === 'dark' ? 'light' : 'dark'
+      writeSyncedTheme(next)
+      applyThemeToDocument(next)
+      return next
+    })
+  }, [])
 
   const toggleDensity = useCallback(() => {
     setDensity((prev) => (prev === 'comfortable' ? 'compact' : 'comfortable'))

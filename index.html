@@ -9,6 +9,18 @@
       content="面向 EVE Online 欧服（宁静）与国服（晨曦/曙光）飞行员的一站式常用工具与网站聚合导航，参考菜鸟工具高密度布局，支持全站搜索、分服筛选、本地收藏与备份。"
     />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <script>
+      (function () {
+        try {
+          var m = document.cookie.match(/(?:^|;\s*)eve_theme=(dark|light)(?:;|$)/);
+          var raw = m ? m[1] : localStorage.getItem('eve-tools:theme:v1');
+          var t = raw ? raw.replace(/^"+|"+$/g, '') : '';
+          if (t === 'dark') {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body class="antialiased selection:bg-sky-500/25 selection:text-slate-900 dark:selection:bg-sky-500/35 dark:selection:text-sky-100">
     <div id="root"></div>

@@ -153,17 +153,28 @@ function NeteaseRulesGrid({ compact = false }: { compact?: boolean }) {
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
         <span>
-          依据网易《星战前夜：晨曦》官方公告整理：同时运行上述软硬件可能触发动态视觉验证或不同时长的账号封禁，具体请以官方最新公告为准。欧服（CCP 宁静服）虽允许纯窗口预览与日志读取，但同样严禁按键同步、内存注入及自动化脚本。
+          依据网易《星战前夜：晨曦》官方公告整理：同时运行上述软硬件可能触发动态视觉验证或不同时长的账号封禁，具体请以官方最新公告为准。国服与欧服（宁静服）均严禁按键同步、自动化脚本及非官方渠道线下现金交易（RMT）。
         </span>
-        <a
-          href="https://evepc.163.com/shuguang/news/official/20250311/37751_1217817.html"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex shrink-0 items-center gap-1 font-medium text-sky-600 hover:underline dark:text-sky-400"
-        >
-          <span>查看网易官方原公告</span>
-          <ExternalLink className="h-3 w-3" />
-        </a>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <a
+            href="https://evepc.163.com/shuguang/news/official/20250311/37751_1217817.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex shrink-0 items-center gap-1 font-medium text-sky-600 hover:underline dark:text-sky-400"
+          >
+            <span>查看网易官方原公告</span>
+            <ExternalLink className="h-3 w-3" />
+          </a>
+          <a
+            href="https://support.eveonline.com/hc/en-us/articles/7370633552284-Real-Money-Trading-RMT"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex shrink-0 items-center gap-1 font-medium text-sky-600 hover:underline dark:text-sky-400"
+          >
+            <span>欧服官方 RMT 规定</span>
+            <ExternalLink className="h-3 w-3" />
+          </a>
+        </div>
       </div>
     </div>
   )
@@ -333,16 +344,16 @@ export function DisclaimerModal({
                 <strong className="text-rose-700 dark:text-rose-300">
                   封号及风控风险完全由使用者自负：
                 </strong>
-                国服（网易晨曦/曙光）与欧服（CCP 宁静服）的用户协议及反作弊检测策略随时可能调整。
+                国服（网易晨曦/曙光）与欧服（宁静服）的用户协议及反作弊检测策略随时可能调整。
                 <strong>
                   若您因下载或使用本站收录或自行获取的任何第三方软件、插件或脚本导致触发安全验证、功能限制或账号封禁，相关后果由使用者本人完全承担，本站及站长概不负责，请勿向本站追责或维权。
                 </strong>
               </li>
               <li>
                 <strong className="text-slate-900 dark:text-white">
-                  合规操作提醒：
+                  合规操作与 ESI 说明：
                 </strong>
-                请务必通过原始官网或开源仓库下载工具，切勿运行来历不明的二次打包程序；任何服务器均严禁按键同步（Input Broadcasting）、内存修改与自动化挂机脚本。
+                纯网页查价、星图、百科与战报站均不触碰游戏客户端；标有 ESI 的欧服工具均通过欧服官方 OAuth 授权，不经手账号密码且可随时在官网撤销。请务必从官网或原始开源仓库下载软件，严禁按键同步（Input Broadcasting）、内存修改、自动化脚本以及非官方渠道现金交易（RMT）。
               </li>
             </ol>
           </div>

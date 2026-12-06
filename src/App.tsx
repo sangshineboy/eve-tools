@@ -393,7 +393,7 @@ export function App() {
               </div>
               <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-400 dark:text-slate-500">
                 <span>
-                  EVE Online 及相关商标归 CCP hf. 所有，本站仅做工具导航，使用任何第三方软件的封号与风控风险由使用者自负。
+                  EVE Online 及相关商标归 Fenris Creations 所有，本站仅做工具导航，使用任何第三方软件的封号与风控风险由使用者自负。
                 </span>
                 <button
                   type="button"
