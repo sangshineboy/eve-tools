@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react'
 import type { EveTool, ToolCategory, ViewDensity } from '../types/tool'
 import { getCategoryIcon } from '../utils/iconMap'
 import { ToolCard } from './ToolCard'
@@ -7,6 +8,8 @@ interface ToolSectionProps {
   tools: EveTool[]
   favoriteSet: Set<string>
   density: ViewDensity
+  collapsed: boolean
+  onToggleCollapsed: () => void
   onToggleFavorite: (toolId: string) => void
   onVisit: (toolId: string) => void
   onOpenDetail: (tool: EveTool) => void
@@ -18,6 +21,8 @@ export function ToolSection({
   tools,
   favoriteSet,
   density,
+  collapsed,
+  onToggleCollapsed,
   onToggleFavorite,
   onVisit,
   onOpenDetail,
@@ -26,6 +31,7 @@ export function ToolSection({
   if (tools.length === 0) return null
 
   const Icon = getCategoryIcon(category.icon)
+  const toolListId = `cat-${category.id}-tools`
 
   return (
     <section
@@ -33,10 +39,10 @@ export function ToolSection({
       data-category-section={category.id}
       className="scroll-mt-28 xl:scroll-mt-20"
     >
-      <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2.5">
           <div
-            className={`flex h-8 w-8 items-center justify-center rounded-lg border ${category.accentClass}`}
+            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${category.accentClass}`}
           >
             <Icon className="h-4 w-4" />
           </div>
@@ -54,16 +60,27 @@ export function ToolSection({
             </p>
           </div>
         </div>
+        <button
+          type="button"
+          aria-label={`${collapsed ? '展开' : '折叠'}${category.name}`}
+          aria-expanded={!collapsed}
+          aria-controls={toolListId}
+          onClick={onToggleCollapsed}
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white/85 text-slate-600 transition hover:border-sky-400/50 hover:text-sky-700 dark:border-slate-800 dark:bg-[#0e1728]/85 dark:text-slate-300 dark:hover:text-sky-300"
+        >
+          <ChevronDown aria-hidden="true" className={`h-4 w-4 ${collapsed ? '-rotate-90' : ''}`} />
+        </button>
       </div>
 
       <div
+        id={toolListId}
         className={
-          density === 'compact'
-            ? 'grid grid-cols-2 gap-2 sm:gap-2.5 lg:grid-cols-3 2xl:grid-cols-4'
-            : 'grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4'
+          collapsed ? 'hidden' : density === 'compact'
+            ? 'mt-3.5 grid grid-cols-2 gap-2 sm:gap-2.5 lg:grid-cols-3 2xl:grid-cols-4'
+            : 'mt-3.5 grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4'
         }
       >
-        {tools.map((tool) => (
+        {!collapsed && tools.map((tool) => (
           <ToolCard
             key={tool.id}
             tool={tool}

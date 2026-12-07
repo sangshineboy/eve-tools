@@ -1,26 +1,38 @@
 import { useEffect, useState } from 'react'
+import type { RefObject } from 'react'
 import { ArrowUp } from 'lucide-react'
 
-export function BackToTop() {
+export function BackToTop({ targetRef }: { targetRef: RefObject<HTMLElement | null> }) {
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
-    const onScroll = () => {
-      setVisible(window.scrollY > 360)
+    const updateVisibility = () => {
+      const target = targetRef.current
+      if (!target) return
+      const margin = Number.parseFloat(window.getComputedStyle(target).scrollMarginTop)
+      setVisible(target.getBoundingClientRect().top < margin - 48)
     }
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
+    updateVisibility()
+    window.addEventListener('scroll', updateVisibility, { passive: true })
+    window.addEventListener('resize', updateVisibility)
+    return () => {
+      window.removeEventListener('scroll', updateVisibility)
+      window.removeEventListener('resize', updateVisibility)
+    }
+  }, [targetRef])
 
   if (!visible) return null
 
   return (
     <button
       type="button"
-      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-      aria-label="返回顶部"
-      title="返回顶部"
+      onClick={() => {
+        const target = targetRef.current
+        target?.focus({ preventScroll: true })
+        target?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+      }}
+      aria-label="回到筛选"
+      title="回到筛选"
       className="flex h-11 w-11 items-center justify-center rounded-full border border-sky-400/35 bg-white/90 text-sky-600 shadow-lg backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-sky-500 hover:text-white dark:bg-[#0f182a]/90 dark:text-sky-300 dark:hover:bg-sky-500 dark:hover:text-slate-950"
     >
       <ArrowUp className="h-4.5 w-4.5" />

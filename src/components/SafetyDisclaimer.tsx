@@ -13,6 +13,23 @@ import {
 
 export const DISCLAIMER_STORAGE_KEY = 'eve-tools:disclaimer-accepted:v1'
 
+const EVE_THIRD_PARTY_POLICY_URL =
+  'https://support.eveonline.com/hc/en-us/articles/8564030965660-Third-Party-Policies'
+
+function EveThirdPartyPolicyLink() {
+  return (
+    <a
+      href={EVE_THIRD_PARTY_POLICY_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center gap-1 rounded-lg border border-sky-500/35 bg-sky-500/10 px-2.5 py-1.5 text-xs font-semibold text-sky-700 transition hover:bg-sky-500/20 dark:border-sky-400/35 dark:text-sky-300"
+    >
+      欧服官方第三方工具政策
+      <ExternalLink aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+    </a>
+  )
+}
+
 interface RuleGroup {
   category: string
   items: string[]
@@ -191,11 +208,11 @@ export function SafetyNoticeBanner({
 
   return (
     <section
-      aria-label="免责声明与国服软硬件使用规范"
+      aria-label="免责声明与官方第三方工具政策"
       className="rounded-xl border border-rose-500/30 bg-gradient-to-r from-rose-500/[0.08] via-amber-500/[0.05] to-white/90 px-4 py-3 shadow-xs backdrop-blur-sm dark:border-rose-400/25 dark:from-rose-500/12 dark:via-amber-500/[0.06] dark:to-[#0e1728]/90"
     >
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex items-start gap-2.5 lg:min-w-0 lg:flex-1">
+      <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+        <div className="flex items-start gap-2.5 xl:min-w-0 xl:flex-1">
           <ShieldAlert className="mt-0.5 h-4.5 w-4.5 shrink-0 text-rose-600 dark:text-rose-400" />
           <div className="min-w-0 flex-1 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
             <span className="font-bold text-rose-700 dark:text-rose-300">
@@ -213,7 +230,7 @@ export function SafetyNoticeBanner({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 lg:shrink-0">
+        <div className="flex flex-wrap items-center gap-2 xl:shrink-0">
           <button
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
@@ -228,6 +245,8 @@ export function SafetyNoticeBanner({
               <ChevronDown className="h-3.5 w-3.5" />
             )}
           </button>
+
+          <EveThirdPartyPolicyLink />
 
           <button
             type="button"
@@ -309,7 +328,7 @@ export function DisclaimerModal({
                 免责声明与安全使用须知（请先阅读）
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                EVE 工具箱 · 第三方工具导航风险告知 & 网易国服官方软硬件规范
+                第三方工具使用风险与国服、欧服官方规定
               </p>
             </div>
           </div>
@@ -365,6 +384,16 @@ export function DisclaimerModal({
             </h3>
             <NeteaseRulesGrid />
           </div>
+
+          <section className="space-y-2 rounded-xl border border-slate-200/90 bg-slate-50/90 p-4 dark:border-slate-800 dark:bg-slate-900/60">
+            <h3 className="text-xs font-bold text-slate-800 dark:text-slate-200">
+              三、欧服（宁静服）第三方工具规定
+            </h3>
+            <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+              官方禁止修改客户端、抓取游戏缓存和使用机器人软件。使用第三方程序获取不公平优势、超出其预定用途或违反用户协议，可能导致封号。使用前请查阅官方英文原文。
+            </p>
+            <EveThirdPartyPolicyLink />
+          </section>
         </div>
 
         {/* Footer Action */}

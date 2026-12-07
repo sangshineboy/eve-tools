@@ -29,6 +29,8 @@ export function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [activeScrollCategory, setActiveScrollCategory] =
     useState<CategoryId | null>(TOOL_CATEGORIES[0]?.id ?? null)
+  const [collapsedCategories, setCollapsedCategories] =
+    useState<Partial<Record<CategoryId, boolean>>>({})
 
   const [detailTool, setDetailTool] = useState<EveTool | null>(null)
   const [addModalOpen, setAddModalOpen] = useState(false)
@@ -37,6 +39,7 @@ export function App() {
   const [clockModalOpen, setClockModalOpen] = useState(false)
   const [feedbackModalOpen, setFeedbackModalOpen] = useState(false)
   const friendLinksDialog = useRef<HTMLDialogElement>(null)
+  const filterBar = useRef<HTMLDivElement>(null)
   const [disclaimerAccepted, setDisclaimerAccepted] = useState<boolean>(() => {
     try {
       return window.localStorage.getItem(DISCLAIMER_STORAGE_KEY) === '1'
@@ -109,18 +112,15 @@ export function App() {
   }, [state.activeNav, state.filteredTools])
 
   const handleSelectCategory = (categoryId: CategoryId) => {
-    if (state.activeNav !== 'all') {
-      state.setActiveNav('all')
-      window.setTimeout(() => {
-        document
-          .getElementById(`cat-${categoryId}`)
-          ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      }, 60)
-    } else {
+    setCollapsedCategories((current) =>
+      current[categoryId] ? { ...current, [categoryId]: false } : current
+    )
+    state.setActiveNav('all')
+    window.requestAnimationFrame(() => {
       document
         .getElementById(`cat-${categoryId}`)
         ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    }
+    })
     setActiveScrollCategory(categoryId)
   }
 
@@ -275,6 +275,7 @@ export function App() {
 
             {/* Quick filters + Favorites/Recent shelf */}
             <QuickAccessBar
+              filterBarRef={filterBar}
               totalVisible={state.filteredTools.length}
               totalTools={state.allTools.length}
               quickFilter={state.quickFilter}
@@ -360,6 +361,11 @@ export function App() {
                     tools={toolsByCategory[category.id]}
                     favoriteSet={state.favoriteSet}
                     density={state.density}
+                    collapsed={collapsedCategories[category.id] === true}
+                    onToggleCollapsed={() => setCollapsedCategories((current) => ({
+                      ...current,
+                      [category.id]: !current[category.id],
+                    }))}
                     onToggleFavorite={state.toggleFavorite}
                     onVisit={state.recordVisit}
                     onOpenDetail={setDetailTool}
@@ -497,7 +503,7 @@ export function App() {
       <FriendLinksDialog ref={friendLinksDialog} />
 
       <div className="fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[calc(1rem+env(safe-area-inset-bottom))] z-30 flex flex-col items-end gap-2 sm:right-5 sm:bottom-[calc(1.5rem+env(safe-area-inset-bottom))]">
-        <BackToTop />
+        <BackToTop targetRef={filterBar} />
         <button
           type="button"
           onClick={handleAddTool}

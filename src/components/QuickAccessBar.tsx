@@ -1,5 +1,6 @@
 import {
   Bookmark,
+  ChevronDown,
   Clock,
   ExternalLink,
   LayoutGrid,
@@ -7,6 +8,7 @@ import {
   Rows3,
   Trash2,
 } from 'lucide-react'
+import { useId, useState, type Ref } from 'react'
 import type {
   EveTool,
   QuickFilterMode,
@@ -17,6 +19,7 @@ import { formatRelativeTime } from '../utils/iconMap'
 import { ToolIcon } from './ToolIcon'
 
 interface QuickAccessBarProps {
+  filterBarRef: Ref<HTMLDivElement>
   totalVisible: number
   totalTools: number
   quickFilter: QuickFilterMode
@@ -40,6 +43,7 @@ const QUICK_FILTERS: { id: QuickFilterMode; label: string }[] = [
 ]
 
 export function QuickAccessBar({
+  filterBarRef,
   totalVisible,
   totalTools,
   quickFilter,
@@ -53,10 +57,21 @@ export function QuickAccessBar({
   onClearRecents,
   onOpenFavoritesView,
 }: QuickAccessBarProps) {
+  const [favoritesExpanded, setFavoritesExpanded] = useState(true)
+  const [recentsExpanded, setRecentsExpanded] = useState(true)
+  const favoritesId = useId()
+  const recentsId = useId()
+
   return (
     <div className="space-y-4">
       {/* Compact Filter & View Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/90 bg-white/85 px-4 py-3 backdrop-blur-sm dark:border-sky-400/15 dark:bg-[#0e1728]/85">
+      <div
+        ref={filterBarRef}
+        role="group"
+        aria-label="工具筛选"
+        tabIndex={-1}
+        className="flex scroll-mt-28 flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/90 bg-white/85 px-4 py-3 backdrop-blur-sm xl:scroll-mt-20 dark:border-sky-400/15 dark:bg-[#0e1728]/85"
+      >
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="mr-1 inline-flex items-center gap-1 text-xs font-medium text-slate-500 dark:text-slate-400">
             <ListFilter className="h-3.5 w-3.5 text-sky-500 dark:text-sky-400" />
@@ -113,17 +128,24 @@ export function QuickAccessBar({
 
       {/* Pinned Favorites & Recents Shelf (Runoob-inspired quick launch) */}
       {showQuickShelves && (favoriteTools.length > 0 || recentTools.length > 0) && (
-        <div className="grid gap-3 xl:grid-cols-2">
+        <div className="grid items-start gap-3 xl:grid-cols-2">
           {favoriteTools.length > 0 && (
             <section className="rounded-xl border border-amber-500/20 bg-white/85 p-3.5 backdrop-blur-sm dark:border-amber-400/18 dark:bg-[#0e1728]/85">
-              <div className="mb-2.5 flex items-center justify-between">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200">
-                  <Bookmark className="h-3.5 w-3.5 text-amber-400" />
+              <div className="flex flex-wrap items-center justify-between gap-x-2">
+                <button
+                  type="button"
+                  aria-expanded={favoritesExpanded}
+                  aria-controls={favoritesId}
+                  onClick={() => setFavoritesExpanded((expanded) => !expanded)}
+                  className="flex min-h-8 flex-1 items-center gap-1.5 rounded text-left text-xs font-semibold text-slate-800 hover:text-amber-700 dark:text-slate-200 dark:hover:text-amber-300"
+                >
+                  <Bookmark aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-amber-400" />
                   <span>我的常用收藏</span>
                   <span className="font-mono-num rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] text-amber-600 dark:text-amber-300">
                     {favoriteTools.length}
                   </span>
-                </div>
+                  <ChevronDown aria-hidden="true" className={`h-3.5 w-3.5 shrink-0 ${favoritesExpanded ? '' : '-rotate-90'}`} />
+                </button>
                 <button
                   type="button"
                   onClick={onOpenFavoritesView}
@@ -132,8 +154,8 @@ export function QuickAccessBar({
                   全部收藏 →
                 </button>
               </div>
-              <div className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap">
-                {favoriteTools.slice(0, 10).map((tool) => (
+              <div id={favoritesId} className={favoritesExpanded ? 'mt-2.5 grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap' : 'hidden'}>
+                {favoritesExpanded && favoriteTools.slice(0, 10).map((tool) => (
                   <a
                     key={tool.id}
                     href={tool.url}
@@ -155,11 +177,18 @@ export function QuickAccessBar({
 
           {recentTools.length > 0 && (
             <section className="rounded-xl border border-cyan-500/20 bg-white/85 p-3.5 backdrop-blur-sm dark:border-cyan-400/18 dark:bg-[#0e1728]/85">
-              <div className="mb-2.5 flex items-center justify-between">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200">
-                  <Clock className="h-3.5 w-3.5 text-cyan-400" />
+              <div className="flex flex-wrap items-center justify-between gap-x-2">
+                <button
+                  type="button"
+                  aria-expanded={recentsExpanded}
+                  aria-controls={recentsId}
+                  onClick={() => setRecentsExpanded((expanded) => !expanded)}
+                  className="flex min-h-8 flex-1 items-center gap-1.5 rounded text-left text-xs font-semibold text-slate-800 hover:text-cyan-700 dark:text-slate-200 dark:hover:text-cyan-300"
+                >
+                  <Clock aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-cyan-400" />
                   <span>最近访问记录</span>
-                </div>
+                  <ChevronDown aria-hidden="true" className={`h-3.5 w-3.5 shrink-0 ${recentsExpanded ? '' : '-rotate-90'}`} />
+                </button>
                 <button
                   type="button"
                   onClick={onClearRecents}
@@ -169,8 +198,8 @@ export function QuickAccessBar({
                   清空
                 </button>
               </div>
-              <div className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap">
-                {recentTools.slice(0, 8).map(({ tool, visitedAt }) => (
+              <div id={recentsId} className={recentsExpanded ? 'mt-2.5 grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap' : 'hidden'}>
+                {recentsExpanded && recentTools.slice(0, 8).map(({ tool, visitedAt }) => (
                   <a
                     key={tool.id}
                     href={tool.url}
