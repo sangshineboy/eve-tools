@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ExternalLink, Plus, RotateCcw, SearchX } from 'lucide-react'
 import { AddToolModal } from './components/AddToolModal'
 import { BackToTop } from './components/BackToTop'
 import { DataManagerModal } from './components/DataManagerModal'
 import { EveClockModal } from './components/EveClockModal'
 import { FeedbackModal } from './components/FeedbackModal'
+import { FriendLinksDialog } from './components/FriendLinksDialog'
 import { Header } from './components/Header'
 import { QuickAccessBar } from './components/QuickAccessBar'
 import {
@@ -35,6 +36,7 @@ export function App() {
   const [dataModalOpen, setDataModalOpen] = useState(false)
   const [clockModalOpen, setClockModalOpen] = useState(false)
   const [feedbackModalOpen, setFeedbackModalOpen] = useState(false)
+  const friendLinksDialog = useRef<HTMLDialogElement>(null)
   const [disclaimerAccepted, setDisclaimerAccepted] = useState<boolean>(() => {
     try {
       return window.localStorage.getItem(DISCLAIMER_STORAGE_KEY) === '1'
@@ -136,6 +138,11 @@ export function App() {
     state.setActiveNav('all')
   }
 
+  const handleAddTool = () => {
+    setEditingTool(null)
+    setAddModalOpen(true)
+  }
+
   const relatedTools = useMemo(() => {
     if (!detailTool) return []
     return state.allTools.filter(
@@ -192,10 +199,7 @@ export function App() {
         density={state.density}
         onToggleDensity={state.toggleDensity}
         onOpenMobileMenu={() => setMobileMenuOpen(true)}
-        onOpenAddModal={() => {
-          setEditingTool(null)
-          setAddModalOpen(true)
-        }}
+        onOpenFriendLinks={() => friendLinksDialog.current?.showModal()}
         onOpenDataModal={() => setDataModalOpen(true)}
         onOpenClockModal={() => setClockModalOpen(true)}
         customCount={state.customTools.length}
@@ -220,7 +224,7 @@ export function App() {
           onOpenFeedback={() => setFeedbackModalOpen(true)}
         />
 
-        <main className="min-w-0 flex-1 px-4 py-5 sm:px-6 lg:px-7">
+        <main className="min-w-0 flex-1 px-4 pt-5 pb-24 sm:px-6 lg:px-7">
           <div className="space-y-6">
             {/* Special view banner */}
             {isSpecialFlatView && (
@@ -246,10 +250,7 @@ export function App() {
                   {state.activeNav === 'custom' && (
                     <button
                       type="button"
-                      onClick={() => {
-                        setEditingTool(null)
-                        setAddModalOpen(true)
-                      }}
+                      onClick={handleAddTool}
                       className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-400 dark:text-slate-950"
                     >
                       <Plus className="h-3.5 w-3.5" />
@@ -299,7 +300,7 @@ export function App() {
                 </h2>
                 <p className="mt-1 max-w-md text-xs text-slate-500 dark:text-slate-400">
                   {state.activeNav === 'custom'
-                    ? '你还没有添加自定义工具，点击右上角「添加工具」可收藏军团网站或私有工具链接。'
+                    ? '你还没有添加自定义工具，点击右下角「添加工具」可收藏军团网站或私有工具链接。'
                     : state.activeNav === 'recent'
                       ? '还没有访问记录，点击任意工具卡片后将自动记录在这里。'
                       : '尝试更换关键词、切换服务器筛选，或者添加你常用的自定义站点。'}
@@ -493,7 +494,20 @@ export function App() {
         onClose={() => setDisclaimerModalOpen(false)}
       />
 
-      <BackToTop />
+      <FriendLinksDialog ref={friendLinksDialog} />
+
+      <div className="fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[calc(1rem+env(safe-area-inset-bottom))] z-30 flex flex-col items-end gap-2 sm:right-5 sm:bottom-[calc(1.5rem+env(safe-area-inset-bottom))]">
+        <BackToTop />
+        <button
+          type="button"
+          onClick={handleAddTool}
+          aria-haspopup="dialog"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-sky-700 px-4 text-xs font-semibold text-white shadow-lg transition hover:bg-sky-800 dark:bg-sky-400 dark:text-slate-950 dark:hover:bg-sky-300"
+        >
+          <Plus aria-hidden="true" className="h-4 w-4" />
+          添加工具
+        </button>
+      </div>
     </div>
   )
 }

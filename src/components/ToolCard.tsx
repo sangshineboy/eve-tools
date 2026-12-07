@@ -141,10 +141,10 @@ export function ToolCard({
               >
                 <div className="flex items-center gap-1">
                   <h3
-                    className={`truncate font-semibold text-slate-900 transition group-hover/link:text-sky-600 dark:text-slate-100 dark:group-hover/link:text-sky-300 ${
+                    className={`font-semibold text-slate-900 transition group-hover/link:text-sky-600 dark:text-slate-100 dark:group-hover/link:text-sky-300 ${
                       isCompact
-                        ? 'text-[12.5px] leading-snug sm:text-[13.5px]'
-                        : 'text-[14.5px]'
+                        ? 'line-clamp-2 wrap-anywhere text-[12.5px] leading-snug sm:line-clamp-none sm:truncate sm:text-[13.5px]'
+                        : 'truncate text-[14.5px]'
                     }`}
                   >
                     {tool.name}

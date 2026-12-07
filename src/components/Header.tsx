@@ -3,10 +3,10 @@ import {
   Clock,
   DatabaseBackup,
   LayoutGrid,
+  Link2,
   Menu,
   Moon,
   PlayCircle,
-  Plus,
   Rows3,
   Search,
   Sun,
@@ -24,7 +24,7 @@ interface HeaderProps {
   density: ViewDensity
   onToggleDensity: () => void
   onOpenMobileMenu: () => void
-  onOpenAddModal: () => void
+  onOpenFriendLinks: () => void
   onOpenDataModal: () => void
   onOpenClockModal: () => void
   customCount: number
@@ -52,7 +52,7 @@ export function Header({
   density,
   onToggleDensity,
   onOpenMobileMenu,
-  onOpenAddModal,
+  onOpenFriendLinks,
   onOpenDataModal,
   onOpenClockModal,
   customCount,
@@ -213,6 +213,18 @@ export function Header({
 
         {/* Right: EVE Clock + Actions */}
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <button
+            type="button"
+            onClick={onOpenClockModal}
+            title="点击查看 EVE 时间（UTC）与例行停服维护倒计时"
+            className="hidden items-center gap-1.5 rounded-lg border border-slate-200/90 bg-slate-100/80 px-2.5 py-1.5 text-xs text-slate-700 transition hover:border-sky-400/50 hover:text-sky-600 md:inline-flex dark:border-sky-500/20 dark:bg-[#0e1729] dark:text-sky-300 dark:hover:border-sky-400/50 dark:hover:bg-sky-500/10"
+          >
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+            <Clock className="h-3.5 w-3.5 opacity-80" />
+            <span className="font-mono-num font-medium">{eveTime}</span>
+            <span className="text-[10px] tracking-wide opacity-70">EVE</span>
+          </button>
+
           <a
             href="https://www.bilibili.com/video/BV1RJkez1E9f"
             target="_blank"
@@ -226,24 +238,14 @@ export function Header({
 
           <button
             type="button"
-            onClick={onOpenClockModal}
-            title="点击查看 EVE 时间（UTC）与例行停服维护倒计时"
-            className="hidden items-center gap-1.5 rounded-lg border border-slate-200/90 bg-slate-100/80 px-2.5 py-1.5 text-xs text-slate-700 transition hover:border-sky-400/50 hover:text-sky-600 md:inline-flex dark:border-sky-500/20 dark:bg-[#0e1729] dark:text-sky-300 dark:hover:border-sky-400/50 dark:hover:bg-sky-500/10"
-          >
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
-            <Clock className="h-3.5 w-3.5 opacity-80" />
-            <span className="font-mono-num font-medium">{eveTime}</span>
-            <span className="text-[10px] tracking-wide opacity-70">EVE</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenAddModal}
-            title="添加自定义工具或军团链接"
+            onClick={onOpenFriendLinks}
+            aria-label="友情链接"
+            aria-haspopup="dialog"
+            title="友情链接"
             className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-sky-500/40 bg-sky-500/12 px-2.5 text-xs font-medium text-sky-700 transition hover:bg-sky-500/20 sm:px-3 dark:border-sky-400/35 dark:bg-sky-500/15 dark:text-sky-300 dark:hover:bg-sky-500/25"
           >
-            <Plus className="h-4 w-4" />
-            <span className="hidden sm:inline">添加工具</span>
+            <Link2 className="h-4 w-4" />
+            <span className="hidden sm:inline">友情链接</span>
           </button>
 
           <button
