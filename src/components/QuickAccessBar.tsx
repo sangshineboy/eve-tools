@@ -8,7 +8,7 @@ import {
   Rows3,
   Trash2,
 } from 'lucide-react'
-import { useId, useState, type Ref } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type Ref } from 'react'
 import type {
   EveTool,
   QuickFilterMode,
@@ -57,47 +57,85 @@ export function QuickAccessBar({
   onClearRecents,
   onOpenFavoritesView,
 }: QuickAccessBarProps) {
+  const [filtersExpanded, setFiltersExpanded] = useState(true)
+  const [filtersWrap, setFiltersWrap] = useState(false)
   const [favoritesExpanded, setFavoritesExpanded] = useState(true)
   const [recentsExpanded, setRecentsExpanded] = useState(true)
+  const filterLayout = useRef<HTMLDivElement>(null)
+  const filtersId = useId()
   const favoritesId = useId()
   const recentsId = useId()
+  const showFilters = !filtersWrap || filtersExpanded
+
+  useLayoutEffect(() => {
+    const layout = filterLayout.current
+    if (!layout) return
+
+    const controls = [...layout.querySelectorAll<HTMLElement>('[data-filter-control]')]
+    const measure = () => {
+      const widths = controls.map((control) => control.getBoundingClientRect().width).filter(Boolean)
+      const gap = Number.parseFloat(window.getComputedStyle(layout).columnGap)
+      const requiredWidth = widths.reduce((total, width) => total + width, 0) + gap * (widths.length - 1)
+      const wraps = requiredWidth > layout.getBoundingClientRect().width
+      setFiltersWrap(wraps)
+      if (!wraps) setFiltersExpanded(true)
+    }
+    const observer = new ResizeObserver(measure)
+    observer.observe(layout)
+    controls.forEach((control) => observer.observe(control))
+    measure()
+    return () => observer.disconnect()
+  }, [])
 
   return (
-    <div className="space-y-4">
+    <>
       {/* Compact Filter & View Toolbar */}
       <div
         ref={filterBarRef}
         role="group"
         aria-label="工具筛选"
         tabIndex={-1}
-        className="flex scroll-mt-28 flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/90 bg-white/85 px-4 py-3 backdrop-blur-sm xl:scroll-mt-20 dark:border-sky-400/15 dark:bg-[#0e1728]/85"
+        className="sticky top-[var(--tool-header-height)] z-20 min-h-12 rounded-xl border border-slate-200/90 bg-white px-4 py-3 shadow-xs dark:border-sky-400/15 dark:bg-[#0e1728]"
       >
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 inline-flex items-center gap-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+        <div ref={filterLayout} className={`flex flex-wrap items-center gap-x-1.5 gap-y-2 ${filtersWrap ? 'pr-7' : ''}`}>
+          <span data-filter-control className="inline-flex shrink-0 items-center gap-1 pr-1 text-xs font-medium text-slate-500 dark:text-slate-400">
             <ListFilter className="h-3.5 w-3.5 text-sky-500 dark:text-sky-400" />
             筛选：
           </span>
-          {QUICK_FILTERS.map((f) => {
-            const active = quickFilter === f.id
-            return (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => onQuickFilterChange(f.id)}
-                className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
-                  active
-                    ? 'bg-sky-500/16 text-sky-700 ring-1 ring-sky-500/35 dark:bg-sky-500/20 dark:text-sky-300 dark:ring-sky-400/35'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/80 dark:hover:text-slate-200'
-                }`}
-              >
-                {f.label}
-              </button>
-            )
-          })}
-        </div>
+          {filtersWrap && <button
+            type="button"
+            aria-expanded={filtersExpanded}
+            aria-controls={filtersId}
+            aria-label={filtersExpanded ? '折叠筛选' : '展开筛选'}
+            title={filtersExpanded ? '折叠筛选' : '展开筛选'}
+            onClick={() => setFiltersExpanded((expanded) => !expanded)}
+            className="absolute top-1 right-1.5 inline-flex size-9 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-sky-700 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-sky-300"
+          >
+            <ChevronDown aria-hidden="true" className={`size-4 ${filtersExpanded ? 'rotate-180' : ''}`} />
+          </button>}
 
-        <div className="flex items-center gap-3">
-          <span className="text-xs text-slate-500 dark:text-slate-400">
+          <div id={filtersId} inert={!showFilters} className={showFilters ? 'contents' : 'invisible absolute inset-0 flex items-start gap-1.5 overflow-hidden'}>
+            {QUICK_FILTERS.map((f) => {
+              const active = quickFilter === f.id
+              return (
+                <button
+                  key={f.id}
+                  data-filter-control
+                  type="button"
+                  onClick={() => onQuickFilterChange(f.id)}
+                  className={`shrink-0 rounded-lg px-2 py-1 text-xs font-medium whitespace-nowrap transition sm:px-2.5 ${
+                    active
+                      ? 'bg-sky-500/16 text-sky-700 ring-1 ring-sky-500/35 dark:bg-sky-500/20 dark:text-sky-300 dark:ring-sky-400/35'
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/80 dark:hover:text-slate-200'
+                  }`}
+                >
+                  {f.label}
+                </button>
+              )
+            })}
+          </div>
+
+          <span data-filter-control className="ml-auto shrink-0 pl-2 text-xs whitespace-nowrap text-slate-500 dark:text-slate-400">
             显示{' '}
             <strong className="font-mono-num text-slate-800 dark:text-sky-300">
               {totalVisible}
@@ -106,10 +144,12 @@ export function QuickAccessBar({
           </span>
 
           <button
+            data-filter-control
             type="button"
+            inert={!showFilters}
             onClick={onToggleDensity}
             title={density === 'comfortable' ? '切换到紧凑高密度视图' : '切换到标准卡片视图'}
-            className="hidden items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:border-sky-400/50 hover:text-sky-600 xl:inline-flex dark:border-slate-700/80 dark:bg-slate-900/70 dark:text-slate-300 dark:hover:text-sky-300"
+            className={`hidden shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium whitespace-nowrap text-slate-600 transition hover:border-sky-400/50 hover:text-sky-600 xl:inline-flex dark:border-slate-700/80 dark:bg-slate-900/70 dark:text-slate-300 dark:hover:text-sky-300 ${showFilters ? '' : 'invisible absolute top-0 left-0'}`}
           >
             {density === 'comfortable' ? (
               <>
@@ -222,6 +262,6 @@ export function QuickAccessBar({
           )}
         </div>
       )}
-    </div>
+    </>
   )
 }

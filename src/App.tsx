@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { ExternalLink, Plus, RotateCcw, SearchX } from 'lucide-react'
 import { AddToolModal } from './components/AddToolModal'
 import { BackToTop } from './components/BackToTop'
+import { BilibiliTutorialLink } from './components/BilibiliTutorialLink'
 import { DataManagerModal } from './components/DataManagerModal'
 import { EveClockModal } from './components/EveClockModal'
 import { FeedbackModal } from './components/FeedbackModal'
@@ -17,7 +18,6 @@ import { Sidebar } from './components/Sidebar'
 import { ToolCard } from './components/ToolCard'
 import { ToolDetailModal } from './components/ToolDetailModal'
 import { ToolSection } from './components/ToolSection'
-import { VisitorStats } from './components/VisitorStats'
 import { TOOL_CATEGORIES } from './data/categories'
 import { useEveToolsState } from './hooks/useEveToolsState'
 import type { CategoryId, EveTool } from './types/tool'
@@ -39,7 +39,11 @@ export function App() {
   const [clockModalOpen, setClockModalOpen] = useState(false)
   const [feedbackModalOpen, setFeedbackModalOpen] = useState(false)
   const friendLinksDialog = useRef<HTMLDialogElement>(null)
+  const header = useRef<HTMLElement>(null)
+  const filterAnchor = useRef<HTMLDivElement>(null)
   const filterBar = useRef<HTMLDivElement>(null)
+  const [headerHeight, setHeaderHeight] = useState(0)
+  const [filterBarHeight, setFilterBarHeight] = useState(0)
   const [disclaimerAccepted, setDisclaimerAccepted] = useState<boolean>(() => {
     try {
       return window.localStorage.getItem(DISCLAIMER_STORAGE_KEY) === '1'
@@ -50,6 +54,22 @@ export function App() {
   const [disclaimerModalOpen, setDisclaimerModalOpen] = useState<boolean>(
     () => !disclaimerAccepted
   )
+
+  useLayoutEffect(() => {
+    const headerElement = header.current
+    const filterElement = filterBar.current
+    if (!headerElement || !filterElement) return
+
+    const measure = () => {
+      setHeaderHeight(headerElement.getBoundingClientRect().height)
+      setFilterBarHeight(filterElement.getBoundingClientRect().height)
+    }
+    const observer = new ResizeObserver(measure)
+    observer.observe(headerElement)
+    observer.observe(filterElement)
+    measure()
+    return () => observer.disconnect()
+  }, [])
 
   const handleAcceptDisclaimer = () => {
     setDisclaimerAccepted(true)
@@ -104,12 +124,12 @@ export function App() {
           if (catId) setActiveScrollCategory(catId)
         }
       },
-      { rootMargin: '-96px 0px -65% 0px', threshold: 0.05 }
+      { rootMargin: `-${headerHeight + filterBarHeight}px 0px -45% 0px`, threshold: 0.05 }
     )
 
     sections.forEach((sec) => observer.observe(sec))
     return () => observer.disconnect()
-  }, [state.activeNav, state.filteredTools])
+  }, [state.activeNav, state.filteredTools, headerHeight, filterBarHeight])
 
   const handleSelectCategory = (categoryId: CategoryId) => {
     setCollapsedCategories((current) =>
@@ -190,6 +210,7 @@ export function App() {
   return (
     <div className="min-h-screen text-slate-900 dark:text-slate-100">
       <Header
+        ref={header}
         searchQuery={state.searchQuery}
         onSearchChange={state.setSearchQuery}
         serverFilter={state.serverFilter}
@@ -224,7 +245,13 @@ export function App() {
           onOpenFeedback={() => setFeedbackModalOpen(true)}
         />
 
-        <main className="min-w-0 flex-1 px-4 pt-5 pb-24 sm:px-6 lg:px-7">
+        <main
+          className="min-w-0 flex-1 px-4 pt-5 pb-24 sm:px-6 lg:px-7"
+          style={{
+            '--tool-header-height': `${headerHeight}px`,
+            '--tool-filter-height': `${filterBarHeight}px`,
+          } as CSSProperties}
+        >
           <div className="space-y-6">
             {/* Special view banner */}
             {isSpecialFlatView && (
@@ -274,6 +301,7 @@ export function App() {
             />
 
             {/* Quick filters + Favorites/Recent shelf */}
+            <div ref={filterAnchor} aria-hidden="true" className="mb-0! scroll-mt-[calc(var(--tool-header-height)+0.75rem)]" />
             <QuickAccessBar
               filterBarRef={filterBar}
               totalVisible={state.filteredTools.length}
@@ -383,7 +411,7 @@ export function App() {
               <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                 <p>
                   <strong className="text-slate-700 dark:text-slate-300">
-                    EVE 工具箱（New Eden Tools）
+                    EVE 工具箱（EVE Toolkit）
                   </strong>{' '}
                   · 致敬
                   <a
@@ -396,7 +424,7 @@ export function App() {
                   </a>
                   高密度聚合体验，献给所有新伊甸飞行员。Fly Safe o7
                 </p>
-                <VisitorStats />
+                <span data-eve-visitor-counts role="status" className="text-xs tabular-nums" />
               </div>
               <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-400 dark:text-slate-500">
                 <span>
@@ -409,15 +437,12 @@ export function App() {
                 >
                   免责声明与国服禁/慎用名单
                 </button>
-                <a
-                  href="https://www.bilibili.com/video/BV1RJkez1E9f"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <BilibiliTutorialLink
                   className="inline-flex items-center gap-1 font-medium text-pink-600 hover:underline dark:text-pink-400"
                 >
                   <span>使用教程（B站）</span>
                   <ExternalLink className="h-3 w-3" />
-                </a>
+                </BilibiliTutorialLink>
                 <button
                   type="button"
                   onClick={() => setFeedbackModalOpen(true)}
@@ -434,6 +459,7 @@ export function App() {
                   <span>GitHub 开源仓库</span>
                   <ExternalLink className="h-3 w-3" />
                 </a>
+                <span data-eve-visitor-choice />
               </div>
             </footer>
           </div>
@@ -503,7 +529,7 @@ export function App() {
       <FriendLinksDialog ref={friendLinksDialog} />
 
       <div className="fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[calc(1rem+env(safe-area-inset-bottom))] z-30 flex flex-col items-end gap-2 sm:right-5 sm:bottom-[calc(1.5rem+env(safe-area-inset-bottom))]">
-        <BackToTop targetRef={filterBar} />
+        <BackToTop targetRef={filterAnchor} focusRef={filterBar} />
         <button
           type="button"
           onClick={handleAddTool}

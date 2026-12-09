@@ -8,6 +8,12 @@ const FRIEND_LINKS = [
     displayHost: 'eve梗指南.top',
     description: '查阅 EVE 中文社区的梗、黑话和名场面，了解它们的来历与出处。',
   },
+  {
+    name: 'EVE 视频榜',
+    url: 'https://videos.xn--eve-0i3e503eduh.top/',
+    displayHost: 'videos.eve梗指南.top',
+    description: '查看 B 站 EVE 端游与手游《无烬星河》的历史热门视频排名，并按条件筛选和查看计分依据。',
+  },
 ]
 
 export function FriendLinksDialog({ ref }: { ref: Ref<HTMLDialogElement> }) {

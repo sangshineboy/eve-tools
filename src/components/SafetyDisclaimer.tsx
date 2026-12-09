@@ -10,6 +10,7 @@ import {
   ShieldAlert,
   X,
 } from 'lucide-react'
+import { BilibiliTutorialLink } from './BilibiliTutorialLink'
 
 export const DISCLAIMER_STORAGE_KEY = 'eve-tools:disclaimer-accepted:v1'
 
@@ -256,16 +257,13 @@ export function SafetyNoticeBanner({
             完整免责声明
           </button>
 
-          <a
-            href="https://www.bilibili.com/video/BV1RJkez1E9f"
-            target="_blank"
-            rel="noopener noreferrer"
+          <BilibiliTutorialLink
             title="前往 B 站观看 EVE 工具箱视频使用教程"
             className="inline-flex items-center gap-1 rounded-lg border border-pink-500/35 bg-pink-500/10 px-2.5 py-1.5 text-xs font-semibold text-pink-600 transition hover:bg-pink-500/18 dark:border-pink-400/35 dark:bg-pink-500/15 dark:text-pink-300 dark:hover:bg-pink-500/25"
           >
             <PlayCircle className="h-3.5 w-3.5" />
             <span>使用教程</span>
-          </a>
+          </BilibiliTutorialLink>
         </div>
       </div>
 

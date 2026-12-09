@@ -14,6 +14,7 @@ import { TOOL_CATEGORIES } from '../data/categories'
 import type { NavSection } from '../hooks/useEveToolsState'
 import type { CategoryId } from '../types/tool'
 import { getCategoryIcon } from '../utils/iconMap'
+import { BilibiliTutorialLink } from './BilibiliTutorialLink'
 
 interface SidebarProps {
   activeNav: NavSection
@@ -222,10 +223,7 @@ export function Sidebar({
 
         {/* Tutorial + Feedback + Desktop Collapse Footer */}
         <div className="space-y-1.5 border-t border-slate-200/80 p-2.5 dark:border-slate-800/90">
-          <a
-            href="https://www.bilibili.com/video/BV1RJkez1E9f"
-            target="_blank"
-            rel="noopener noreferrer"
+          <BilibiliTutorialLink
             onClick={() => {
               if (isMobile) onCloseMobile()
             }}
@@ -239,7 +237,7 @@ export function Sidebar({
               {!isCollapsed && <span className="truncate">B 站视频使用教程</span>}
             </span>
             {!isCollapsed && <ExternalLink className="h-3 w-3 shrink-0 opacity-75" />}
-          </a>
+          </BilibiliTutorialLink>
 
           <button
             type="button"

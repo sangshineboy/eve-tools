@@ -8,8 +8,8 @@ import {
   Users,
   X,
 } from 'lucide-react'
+import { BilibiliTutorialLink } from './BilibiliTutorialLink'
 
-const BILIBILI_TUTORIAL_URL = 'https://www.bilibili.com/video/BV1RJkez1E9f'
 const QQ_GROUP_NUMBER = '684345223'
 const QQ_GROUP_JOIN_URL = 'https://qm.qq.com/q/EPRc1bJbCU'
 const GITHUB_ISSUES_URL =
@@ -134,15 +134,12 @@ export function FeedbackModal({ open, onClose }: FeedbackModalProps) {
             </p>
 
             <div className="mt-3">
-              <a
-                href={BILIBILI_TUTORIAL_URL}
-                target="_blank"
-                rel="noopener noreferrer"
+              <BilibiliTutorialLink
                 className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-pink-500/35 bg-white/90 px-3.5 py-2 text-xs font-semibold text-pink-600 transition hover:bg-pink-500/12 sm:w-auto dark:border-pink-400/35 dark:bg-slate-900/80 dark:text-pink-300 dark:hover:bg-pink-500/20"
               >
                 <span>前往 B 站视频评论区留言</span>
                 <ExternalLink className="h-3.5 w-3.5" />
-              </a>
+              </BilibiliTutorialLink>
             </div>
           </div>
 

@@ -188,7 +188,7 @@ async function main() {
 
   const url = `http://${HOST}:${activePort}/`
   console.log('==================================================')
-  console.log('  EVE 工具箱（New Eden Tools）本地服务已启动')
+  console.log('  EVE 工具箱（EVE Toolkit）本地服务已启动')
   console.log(`  访问地址：${url}`)
   console.log('  提示：关闭本窗口或按 Ctrl+C 即可停止本地服务')
   console.log('==================================================')

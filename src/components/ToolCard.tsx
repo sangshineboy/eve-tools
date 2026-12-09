@@ -105,99 +105,84 @@ export function ToolCard({
         isCompact ? 'p-2.5 sm:p-3' : 'p-4'
       }`}
     >
-      <div>
+      <div className={`grid grid-cols-[auto_minmax(0,1fr)] items-start gap-y-1.5 ${isCompact ? 'gap-x-2 sm:gap-x-3' : 'gap-x-3'}`}>
         {/* Top Row: Icon + Title + Quick Actions */}
-        <div className={`flex items-start ${isCompact ? 'gap-2 sm:gap-3' : 'gap-3'}`}>
-          <a
-            href={tool.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => onVisit(tool.id)}
-            className="shrink-0 transition group-hover:scale-[1.03]"
-            aria-label={`访问 ${tool.name}`}
-          >
-            {isCompact ? (
-              <>
-                <span className="block sm:hidden">
-                  <ToolIcon tool={tool} size="sm" />
-                </span>
-                <span className="hidden sm:block">
-                  <ToolIcon tool={tool} size="md" />
-                </span>
-              </>
-            ) : (
-              <ToolIcon tool={tool} size="lg" />
-            )}
-          </a>
+        <a
+          href={tool.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => onVisit(tool.id)}
+          className={`transition group-hover:scale-[1.03] ${isCompact ? 'sm:row-span-2' : 'row-span-2'}`}
+          aria-label={`访问 ${tool.name}`}
+        >
+          {isCompact ? (
+            <>
+              <span className="block sm:hidden">
+                <ToolIcon tool={tool} size="sm" />
+              </span>
+              <span className="hidden sm:block">
+                <ToolIcon tool={tool} size="md" />
+              </span>
+            </>
+          ) : (
+            <ToolIcon tool={tool} size="lg" />
+          )}
+        </a>
 
-          <div className="min-w-0 flex-1">
-            <div className="flex items-start justify-between gap-1.5">
-              <a
-                href={tool.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => onVisit(tool.id)}
-                className="group/link min-w-0 flex-1 focus:outline-none"
-              >
-                <div className="flex items-center gap-1">
-                  <h3
-                    className={`font-semibold text-slate-900 transition group-hover/link:text-sky-600 dark:text-slate-100 dark:group-hover/link:text-sky-300 ${
-                      isCompact
-                        ? 'line-clamp-2 wrap-anywhere text-[12.5px] leading-snug sm:line-clamp-none sm:truncate sm:text-[13.5px]'
-                        : 'truncate text-[14.5px]'
-                    }`}
-                  >
-                    {tool.name}
-                  </h3>
-                  <ExternalLink className="hidden h-3.5 w-3.5 shrink-0 text-slate-400 opacity-0 transition group-hover:opacity-100 sm:block dark:text-sky-400" />
-                </div>
-                <p
-                  className={`truncate font-mono text-slate-400 dark:text-slate-500 ${
-                    isCompact ? 'text-[10px] sm:text-[11px]' : 'text-[11px]'
-                  }`}
-                >
-                  {extractHostname(tool.url)}
-                </p>
-              </a>
-
-              {/* Action Buttons (hidden on mobile compact so title gets full width) */}
-              <div
-                className={`shrink-0 items-center gap-0.5 ${
-                  isCompact ? 'hidden sm:flex' : 'flex'
-                }`}
-              >
-                {actionButtons}
-              </div>
-            </div>
-
+        <div className="min-w-0">
+          <div className="flex items-start justify-between gap-1.5">
             <a
               href={tool.url}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => onVisit(tool.id)}
-              className={`mt-1.5 text-slate-600 dark:text-slate-400 ${
-                isCompact
-                  ? 'hidden text-xs leading-relaxed sm:line-clamp-1'
-                  : 'line-clamp-2 text-[12.5px] leading-relaxed'
+              className="group/link min-w-0 flex-1 focus:outline-none"
+            >
+              <div className="flex items-center gap-1">
+                <h3
+                  className={`font-semibold text-slate-900 transition group-hover/link:text-sky-600 dark:text-slate-100 dark:group-hover/link:text-sky-300 ${
+                    isCompact
+                      ? 'line-clamp-2 wrap-anywhere text-[12.5px] leading-snug sm:line-clamp-none sm:truncate sm:text-[13.5px]'
+                      : 'truncate text-[14.5px]'
+                  }`}
+                >
+                  {tool.name}
+                </h3>
+                <ExternalLink className="hidden h-3.5 w-3.5 shrink-0 text-slate-400 opacity-0 transition group-hover:opacity-100 sm:block dark:text-sky-400" />
+              </div>
+              <p
+                className={`truncate font-mono text-slate-400 dark:text-slate-500 ${
+                  isCompact ? 'text-[10px] sm:text-[11px]' : 'text-[11px]'
+                }`}
+              >
+                {extractHostname(tool.url)}
+              </p>
+            </a>
+
+            {/* Action Buttons (hidden on mobile compact so title gets full width) */}
+            <div
+              className={`shrink-0 items-center gap-0.5 ${
+                isCompact ? 'hidden sm:flex' : 'flex'
               }`}
             >
-              {tool.description}
-            </a>
+              {actionButtons}
+            </div>
           </div>
         </div>
 
-        {/* Full-width 2-line description for mobile 2-column compact cards */}
-        {isCompact && (
+        <div className={`min-w-0 ${isCompact ? 'col-span-2 sm:col-span-1 sm:col-start-2' : 'col-start-2'}`}>
           <a
             href={tool.url}
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => onVisit(tool.id)}
-            className="mt-1.5 line-clamp-2 text-[11px] leading-snug text-slate-600 sm:hidden dark:text-slate-400"
+            className={`block wrap-anywhere text-slate-600 dark:text-slate-400 ${
+              isCompact ? 'text-[11px] leading-snug sm:text-xs sm:leading-relaxed' : 'text-[12.5px] leading-relaxed'
+            }`}
           >
             {tool.description}
           </a>
-        )}
+        </div>
       </div>
 
       {/* Bottom Badges Row */}

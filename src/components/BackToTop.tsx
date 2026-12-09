@@ -2,7 +2,12 @@ import { useEffect, useState } from 'react'
 import type { RefObject } from 'react'
 import { ArrowUp } from 'lucide-react'
 
-export function BackToTop({ targetRef }: { targetRef: RefObject<HTMLElement | null> }) {
+interface BackToTopProps {
+  targetRef: RefObject<HTMLElement | null>
+  focusRef: RefObject<HTMLElement | null>
+}
+
+export function BackToTop({ targetRef, focusRef }: BackToTopProps) {
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
@@ -28,7 +33,7 @@ export function BackToTop({ targetRef }: { targetRef: RefObject<HTMLElement | nu
       type="button"
       onClick={() => {
         const target = targetRef.current
-        target?.focus({ preventScroll: true })
+        focusRef.current?.focus({ preventScroll: true })
         target?.scrollIntoView({ block: 'start', behavior: 'smooth' })
       }}
       aria-label="回到筛选"

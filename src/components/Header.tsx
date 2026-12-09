@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type Ref } from 'react'
 import {
   Clock,
   DatabaseBackup,
@@ -13,8 +13,10 @@ import {
   X,
 } from 'lucide-react'
 import type { ServerScope, ThemeMode, ViewDensity } from '../types/tool'
+import { BilibiliTutorialLink } from './BilibiliTutorialLink'
 
 interface HeaderProps {
+  ref: Ref<HTMLElement>
   searchQuery: string
   onSearchChange: (q: string) => void
   serverFilter: 'any' | ServerScope
@@ -43,6 +45,7 @@ function formatEveClock(date: Date): string {
 }
 
 export function Header({
+  ref,
   searchQuery,
   onSearchChange,
   serverFilter,
@@ -94,7 +97,7 @@ export function Header({
   }, [])
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-xl dark:border-sky-400/15 dark:bg-[#090f1d]/88">
+    <header ref={ref} className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-xl dark:border-sky-400/15 dark:bg-[#090f1d]/88">
       <div className="mx-auto flex h-14 max-w-[1600px] items-center gap-2 px-3 sm:h-16 sm:gap-3 sm:px-5">
         {/* Left: Mobile Menu + Brand */}
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
@@ -225,16 +228,13 @@ export function Header({
             <span className="text-[10px] tracking-wide opacity-70">EVE</span>
           </button>
 
-          <a
-            href="https://www.bilibili.com/video/BV1RJkez1E9f"
-            target="_blank"
-            rel="noopener noreferrer"
+          <BilibiliTutorialLink
             title="前往 B 站观看 EVE 工具箱视频使用教程"
             className="hidden h-9 items-center gap-1.5 rounded-lg border border-pink-500/35 bg-pink-500/10 px-2.5 text-xs font-medium text-pink-600 transition hover:bg-pink-500/18 md:inline-flex dark:border-pink-400/35 dark:bg-pink-500/15 dark:text-pink-300 dark:hover:bg-pink-500/25"
           >
             <PlayCircle className="h-4 w-4" />
             <span>使用教程</span>
-          </a>
+          </BilibiliTutorialLink>
 
           <button
             type="button"

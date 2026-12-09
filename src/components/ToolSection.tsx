@@ -37,7 +37,7 @@ export function ToolSection({
     <section
       id={`cat-${category.id}`}
       data-category-section={category.id}
-      className="scroll-mt-28 xl:scroll-mt-20"
+      className="scroll-mt-[calc(var(--tool-header-height)+var(--tool-filter-height)+0.75rem)]"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2.5">

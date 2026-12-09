@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "license": "MIT",
-  "description": "新伊甸工具箱 - 参考菜鸟工具布局的 EVE Online（欧服宁静 / 国服晨曦、曙光）一站式工具聚合导航站",
+  "description": "EVE 工具箱 - 参考菜鸟工具布局的 EVE Online（欧服宁静 / 国服晨曦、曙光）一站式工具聚合导航站",
   "type": "module",
   "scripts": {
     "dev": "vite",
