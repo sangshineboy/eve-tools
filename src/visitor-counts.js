@@ -1,5 +1,7 @@
 const isLoopback = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 const apiBase = import.meta.env.VITE_VISITOR_API_URL || (isLoopback ? 'http://127.0.0.1:4331' : '');
+const officialOrigin = 'https://tools.xn--eve-0i3e503eduh.top';
+const canReadVercount = !import.meta.env.VITE_VISITOR_API_URL && (isLoopback || location.origin === officialOrigin);
 const countSelector = '[data-eve-visitor-counts]';
 const dayKey = () => new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
 
@@ -38,40 +40,73 @@ function renderCounts() {
   });
 }
 
-async function updateCounts() {
-  if (!apiBase || !/^https?:$/.test(location.protocol)) {
-    countStatus = '访客统计服务未配置';
-    renderCounts();
-    return;
-  }
-  if (loading || counts?.day === dayKey()) return;
-
-  loading = true;
+async function readJson(endpoint) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 5000);
-  countStatus = '正在加载访问统计…';
-  renderCounts();
   try {
-    const endpoint = apiBase.replace(/\/+$/, '') + '/api/v1/visitors/tools';
     const response = await fetch(endpoint, {
       credentials: 'omit',
       referrerPolicy: 'no-referrer',
       signal: controller.signal,
     });
     if (!response.ok) throw new Error('Visitor statistics unavailable');
-    const data = await response.json();
-    if (!Number.isSafeInteger(data.today) || !Number.isSafeInteger(data.total) ||
-        data.today < 0 || data.total < data.today || typeof data.day !== 'string') {
-      throw new Error('Invalid visitor counts');
+    return await response.json();
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+function validCount(value) {
+  return Number.isSafeInteger(value) && value >= 0;
+}
+
+async function readConfiguredCounts() {
+  const data = await readJson(apiBase.replace(/\/+$/, '') + '/api/v1/visitors/tools');
+  if (!validCount(data.today) || !validCount(data.total) ||
+      data.total < data.today || typeof data.day !== 'string') {
+    throw new Error('Invalid visitor counts');
+  }
+  const { todayViews, totalViews } = data;
+  const validViews = validCount(todayViews) && validCount(totalViews) && totalViews >= todayViews;
+  return { total: data.total, day: data.day, todayViews: validViews ? todayViews : null, totalViews: validViews ? totalViews : null };
+}
+
+async function readVercount(day) {
+  const endpoint = new URL('https://events.vercount.one/api/v2/log');
+  endpoint.searchParams.set('url', officialOrigin + '/daily/' + day);
+  const { status, data } = await readJson(endpoint);
+  if (status !== 'success' || !validCount(data?.site_uv) || !validCount(data?.site_pv) ||
+      !validCount(data?.page_pv) || data.page_pv > data.site_pv) {
+    throw new Error('Invalid Vercount statistics');
+  }
+  return { total: data.site_uv, day, todayViews: data.page_pv, totalViews: data.site_pv };
+}
+
+async function updateCounts() {
+  if ((!apiBase && !canReadVercount) || !/^https?:$/.test(location.protocol)) {
+    countStatus = '访客统计服务未配置';
+    renderCounts();
+    return;
+  }
+  const day = dayKey();
+  if (loading || counts?.day === day) return;
+
+  loading = true;
+  countStatus = '正在加载访问统计…';
+  renderCounts();
+  try {
+    if (apiBase) {
+      try {
+        counts = await readConfiguredCounts();
+        return;
+      } catch (error) {
+        if (!canReadVercount) throw error;
+      }
     }
-    const { todayViews, totalViews } = data;
-    const validViews = Number.isSafeInteger(todayViews) && Number.isSafeInteger(totalViews) &&
-      todayViews >= 0 && totalViews >= todayViews;
-    counts = { ...data, todayViews: validViews ? todayViews : null, totalViews: validViews ? totalViews : null };
+    counts = await readVercount(day);
   } catch {
     countStatus = '访客统计暂不可用';
   } finally {
-    clearTimeout(timeout);
     loading = false;
     renderCounts();
   }
