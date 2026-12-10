@@ -424,7 +424,7 @@ export function App() {
                   </a>
                   高密度聚合体验，献给所有新伊甸飞行员。Fly Safe o7
                 </p>
-                <span data-eve-visitor-counts role="status" className="text-xs tabular-nums" />
+                <span data-eve-visitor-counts role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-nums" />
               </div>
               <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-400 dark:text-slate-500">
                 <span>
@@ -459,7 +459,6 @@ export function App() {
                   <span>GitHub 开源仓库</span>
                   <ExternalLink className="h-3 w-3" />
                 </a>
-                <span data-eve-visitor-choice />
               </div>
             </footer>
           </div>
