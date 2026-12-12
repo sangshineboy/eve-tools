@@ -1,22 +1,71 @@
 const isLoopback = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 const apiBase = import.meta.env.VITE_VISITOR_API_URL || (isLoopback ? 'http://127.0.0.1:4331' : '');
 const officialOrigin = 'https://tools.xn--eve-0i3e503eduh.top';
-const canReadVercount = !import.meta.env.VITE_VISITOR_API_URL && (isLoopback || location.origin === officialOrigin);
+const isOfficialSite = location.origin === officialOrigin;
+const canUseVercount = !import.meta.env.VITE_VISITOR_API_URL && (isLoopback || isOfficialSite);
 const countSelector = '[data-eve-visitor-counts]';
-const dayKey = () => new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
 
-try {
-  localStorage.removeItem('eve-privacy-choice-v2');
-  localStorage.removeItem('eve-visitor-id-v1');
-} catch {
-  // Browsers can block local storage.
-}
-const legacyCookie = 'vercount_uv_' + location.host.replace(/[^a-zA-Z0-9_-]/g, '_');
-document.cookie = legacyCookie + '=; Path=/; Max-Age=0; SameSite=Lax';
+const VERCOUNT_ENDPOINT = 'https://events.vercount.one/api/v2/log';
+const LAST_VIEW_KEY = 'eve-tools:visitor-last-view:v1';
+const UV_MARK_KEY = 'eve-tools:visitor-uv-counted:v1';
+const VIEW_COOLDOWN_MS = 30 * 60 * 1000;
+
+const dayKey = () => new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
 
 let counts = null;
 let loading = false;
 let countStatus = '正在加载访问统计…';
+let memoryLastReport = { day: '', ts: 0 };
+let memoryUvCounted = false;
+
+function safeStorageGet(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function safeStorageSet(key, value) {
+  try {
+    localStorage.setItem(key, value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function shouldReportVisit(day) {
+  if (!isOfficialSite || document.hidden) return false;
+  if (memoryLastReport.day === day && Date.now() - memoryLastReport.ts < VIEW_COOLDOWN_MS) {
+    return false;
+  }
+  const raw = safeStorageGet(LAST_VIEW_KEY);
+  if (!raw) return true;
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return true;
+    if (parsed.day !== day) return true;
+    const lastTs = Number(parsed.ts);
+    if (!Number.isFinite(lastTs)) return true;
+    return Date.now() - lastTs >= VIEW_COOLDOWN_MS;
+  } catch {
+    return true;
+  }
+}
+
+function isNewUniqueVisitor() {
+  if (memoryUvCounted) return false;
+  return safeStorageGet(UV_MARK_KEY) !== '1';
+}
+
+function markVisitRecorded(day) {
+  const now = Date.now();
+  memoryLastReport = { day, ts: now };
+  memoryUvCounted = true;
+  safeStorageSet(LAST_VIEW_KEY, JSON.stringify({ day, ts: now }));
+  safeStorageSet(UV_MARK_KEY, '1');
+}
 
 function renderCounts() {
   const number = value => value?.toLocaleString('zh-CN') ?? '—';
@@ -40,7 +89,7 @@ function renderCounts() {
   });
 }
 
-async function readJson(endpoint) {
+async function fetchJson(endpoint, options = {}) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 5000);
   try {
@@ -48,6 +97,7 @@ async function readJson(endpoint) {
       credentials: 'omit',
       referrerPolicy: 'no-referrer',
       signal: controller.signal,
+      ...options,
     });
     if (!response.ok) throw new Error('Visitor statistics unavailable');
     return await response.json();
@@ -60,8 +110,17 @@ function validCount(value) {
   return Number.isSafeInteger(value) && value >= 0;
 }
 
+function parseVercountResponse(payload, day) {
+  const { status, data } = payload || {};
+  if (status !== 'success' || !validCount(data?.site_uv) || !validCount(data?.site_pv) ||
+      !validCount(data?.page_pv) || data.page_pv > data.site_pv) {
+    throw new Error('Invalid Vercount statistics');
+  }
+  return { total: data.site_uv, day, todayViews: data.page_pv, totalViews: data.site_pv };
+}
+
 async function readConfiguredCounts() {
-  const data = await readJson(apiBase.replace(/\/+$/, '') + '/api/v1/visitors/tools');
+  const data = await fetchJson(apiBase.replace(/\/+$/, '') + '/api/v1/visitors/tools');
   if (!validCount(data.today) || !validCount(data.total) ||
       data.total < data.today || typeof data.day !== 'string') {
     throw new Error('Invalid visitor counts');
@@ -72,40 +131,65 @@ async function readConfiguredCounts() {
 }
 
 async function readVercount(day) {
-  const endpoint = new URL('https://events.vercount.one/api/v2/log');
+  const endpoint = new URL(VERCOUNT_ENDPOINT);
   endpoint.searchParams.set('url', officialOrigin + '/daily/' + day);
-  const { status, data } = await readJson(endpoint);
-  if (status !== 'success' || !validCount(data?.site_uv) || !validCount(data?.site_pv) ||
-      !validCount(data?.page_pv) || data.page_pv > data.site_pv) {
-    throw new Error('Invalid Vercount statistics');
-  }
-  return { total: data.site_uv, day, todayViews: data.page_pv, totalViews: data.site_pv };
+  const payload = await fetchJson(endpoint);
+  return parseVercountResponse(payload, day);
 }
 
-async function updateCounts() {
-  if ((!apiBase && !canReadVercount) || !/^https?:$/.test(location.protocol)) {
+async function reportVercount(day) {
+  const dailyUrl = officialOrigin + '/daily/' + day;
+  const payload = await fetchJson(VERCOUNT_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      url: dailyUrl,
+      isNewUv: isNewUniqueVisitor(),
+    }),
+  });
+  const parsed = parseVercountResponse(payload, day);
+  markVisitRecorded(day);
+  return parsed;
+}
+
+async function syncVercount(day) {
+  if (shouldReportVisit(day)) {
+    try {
+      return await reportVercount(day);
+    } catch {
+      // Fall back to read-only GET if POST fails
+    }
+  }
+  return readVercount(day);
+}
+
+async function updateCounts({ force = false } = {}) {
+  if ((!apiBase && !canUseVercount) || !/^https?:$/.test(location.protocol)) {
     countStatus = '访客统计服务未配置';
     renderCounts();
     return;
   }
   const day = dayKey();
-  if (loading || counts?.day === day) return;
+  if (loading) return;
+  if (!force && counts?.day === day && !shouldReportVisit(day)) return;
 
   loading = true;
-  countStatus = '正在加载访问统计…';
-  renderCounts();
+  if (!counts) {
+    countStatus = '正在加载访问统计…';
+    renderCounts();
+  }
   try {
     if (apiBase) {
       try {
         counts = await readConfiguredCounts();
         return;
       } catch (error) {
-        if (!canReadVercount) throw error;
+        if (!canUseVercount) throw error;
       }
     }
-    counts = await readVercount(day);
+    counts = await syncVercount(day);
   } catch {
-    countStatus = '访客统计暂不可用';
+    if (!counts) countStatus = '访客统计暂不可用';
   } finally {
     loading = false;
     renderCounts();
@@ -118,7 +202,7 @@ setInterval(() => {
   if (day === lastDay) return;
   lastDay = day;
   counts = null;
-  void updateCounts();
+  if (!document.hidden) void updateCounts({ force: true });
 }, 30000);
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) void updateCounts();
