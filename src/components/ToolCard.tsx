@@ -9,12 +9,14 @@ import {
 } from 'lucide-react'
 import type { EveTool, ViewDensity } from '../types/tool'
 import { extractHostname } from '../utils/iconMap'
+import { resolveOutboundLink } from '../utils/outbound'
 import { ToolIcon } from './ToolIcon'
 
 interface ToolCardProps {
   tool: EveTool
   isFavorite: boolean
   density: ViewDensity
+  skipOutboundConfirm: boolean
   onToggleFavorite: (toolId: string) => void
   onVisit: (toolId: string) => void
   onOpenDetail: (tool: EveTool) => void
@@ -52,6 +54,7 @@ export function ToolCard({
   tool,
   isFavorite,
   density,
+  skipOutboundConfirm,
   onToggleFavorite,
   onVisit,
   onOpenDetail,
@@ -59,6 +62,7 @@ export function ToolCard({
 }: ToolCardProps) {
   const serverBadge = SERVER_BADGE[tool.server]
   const isCompact = density === 'compact'
+  const linkProps = resolveOutboundLink(tool, skipOutboundConfirm)
 
   const actionButtons = (
     <>
@@ -108,9 +112,7 @@ export function ToolCard({
       <div className={`grid grid-cols-[auto_minmax(0,1fr)] items-start gap-y-1.5 ${isCompact ? 'gap-x-2 sm:gap-x-3' : 'gap-x-3'}`}>
         {/* Top Row: Icon + Title + Quick Actions */}
         <a
-          href={tool.url}
-          target="_blank"
-          rel="noopener noreferrer"
+          {...linkProps}
           onClick={() => onVisit(tool.id)}
           className={`transition group-hover:scale-[1.03] ${isCompact ? 'sm:row-span-2' : 'row-span-2'}`}
           aria-label={`访问 ${tool.name}`}
@@ -132,9 +134,7 @@ export function ToolCard({
         <div className="min-w-0">
           <div className="flex items-start justify-between gap-1.5">
             <a
-              href={tool.url}
-              target="_blank"
-              rel="noopener noreferrer"
+              {...linkProps}
               onClick={() => onVisit(tool.id)}
               className="group/link min-w-0 flex-1 focus:outline-none"
             >
@@ -172,9 +172,7 @@ export function ToolCard({
 
         <div className={`min-w-0 ${isCompact ? 'col-span-2 sm:col-span-1 sm:col-start-2' : 'col-start-2'}`}>
           <a
-            href={tool.url}
-            target="_blank"
-            rel="noopener noreferrer"
+            {...linkProps}
             onClick={() => onVisit(tool.id)}
             className={`block wrap-anywhere text-slate-600 dark:text-slate-400 ${
               isCompact ? 'text-[11px] leading-snug sm:text-xs sm:leading-relaxed' : 'text-[12.5px] leading-relaxed'

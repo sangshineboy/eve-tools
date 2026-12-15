@@ -50,6 +50,7 @@ export interface EveTool {
   shortCode?: string
   isCustom?: boolean
   createdAt?: number
+  verifiedAt?: string
 }
 
 export type QuickFilterMode =

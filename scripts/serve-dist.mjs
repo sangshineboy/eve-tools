@@ -85,33 +85,53 @@ function checkExistingServer(port) {
   })
 }
 
-function resolveFilePath(urlPathname) {
+function resolveRequest(urlPathname) {
   let decoded = '/'
   try {
     decoded = decodeURIComponent(urlPathname)
   } catch {
-    return null
+    return { kind: 'not-found' }
   }
+
+  const normalizedDist = path.resolve(DIST_DIR)
   const relative = decoded === '/' ? 'index.html' : decoded.replace(/^\/+/, '')
   const candidate = path.resolve(DIST_DIR, relative)
-  const normalizedDist = path.resolve(DIST_DIR)
   if (
     candidate !== normalizedDist &&
     !candidate.startsWith(normalizedDist + path.sep)
   ) {
-    return null
+    return { kind: 'not-found' }
   }
-  if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
-    return candidate
+
+  if (fs.existsSync(candidate)) {
+    const stat = fs.statSync(candidate)
+    if (stat.isFile()) {
+      return { kind: 'file', filePath: candidate }
+    }
+    if (stat.isDirectory()) {
+      const dirIndex = path.join(candidate, 'index.html')
+      if (fs.existsSync(dirIndex) && fs.statSync(dirIndex).isFile()) {
+        if (!urlPathname.endsWith('/')) {
+          return { kind: 'redirect', locationPathname: `${urlPathname}/` }
+        }
+        return { kind: 'file', filePath: dirIndex }
+      }
+    }
   }
+
   const indexFallback = path.join(DIST_DIR, 'index.html')
-  return fs.existsSync(indexFallback) ? indexFallback : null
+  if (fs.existsSync(indexFallback)) {
+    return { kind: 'file', filePath: indexFallback }
+  }
+  return { kind: 'not-found' }
 }
 
 function createStaticServer() {
   return http.createServer((req, res) => {
     const rawUrl = req.url || '/'
-    const pathname = rawUrl.split('?')[0]
+    const queryIndex = rawUrl.indexOf('?')
+    const pathname = queryIndex === -1 ? rawUrl : rawUrl.slice(0, queryIndex)
+    const search = queryIndex === -1 ? '' : rawUrl.slice(queryIndex)
 
     if (pathname === PING_PATH) {
       res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' })
@@ -119,13 +139,21 @@ function createStaticServer() {
       return
     }
 
-    const filePath = resolveFilePath(pathname)
-    if (!filePath) {
+    const resolved = resolveRequest(pathname)
+    if (resolved.kind === 'redirect') {
+      res.writeHead(302, {
+        Location: `${resolved.locationPathname}${search}`,
+      })
+      res.end()
+      return
+    }
+    if (resolved.kind !== 'file') {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' })
       res.end('Not Found')
       return
     }
 
+    const filePath = resolved.filePath
     const ext = path.extname(filePath).toLowerCase()
     const contentType = MIME_TYPES[ext] || 'application/octet-stream'
     res.writeHead(200, {

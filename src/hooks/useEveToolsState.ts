@@ -12,6 +12,11 @@ import type {
 } from '../types/tool'
 import { useLocalStorage } from './useLocalStorage'
 import {
+  readSkipOutbound,
+  subscribeSkipOutbound,
+  writeSkipOutbound,
+} from '../utils/outbound'
+import {
   applyThemeToDocument,
   readSyncedTheme,
   subscribeThemeSync,
@@ -48,6 +53,8 @@ export function useEveToolsState() {
     []
   )
   const [theme, setTheme] = useState<ThemeMode>(readSyncedTheme)
+  const [skipOutboundConfirm, setSkipOutboundConfirm] =
+    useState<boolean>(readSkipOutbound)
   const [density, setDensity] = useLocalStorage<ViewDensity>(
     STORAGE_KEYS.density,
     'comfortable'
@@ -65,6 +72,10 @@ export function useEveToolsState() {
 
   useEffect(() => {
     return subscribeThemeSync(setTheme)
+  }, [])
+
+  useEffect(() => {
+    return subscribeSkipOutbound(setSkipOutboundConfirm)
   }, [])
 
   const allTools = useMemo<EveTool[]>(
@@ -285,6 +296,14 @@ export function useEveToolsState() {
     setDensity((prev) => (prev === 'comfortable' ? 'compact' : 'comfortable'))
   }, [setDensity])
 
+  const toggleSkipOutboundConfirm = useCallback(() => {
+    setSkipOutboundConfirm((prev) => {
+      const next = !prev
+      writeSkipOutbound(next)
+      return next
+    })
+  }, [])
+
   return {
     allTools,
     filteredTools,
@@ -295,6 +314,7 @@ export function useEveToolsState() {
     categoryCounts,
     theme,
     density,
+    skipOutboundConfirm,
     searchQuery,
     serverFilter,
     quickFilter,
@@ -314,5 +334,6 @@ export function useEveToolsState() {
     resetAllLocalData,
     toggleTheme,
     toggleDensity,
+    toggleSkipOutboundConfirm,
   }
 }

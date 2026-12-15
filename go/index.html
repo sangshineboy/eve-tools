@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>即将前往外部网站 · EVE 工具箱</title>
+    <meta
+      name="description"
+      content="EVE 工具箱外链安全跳转提示页：核对即将访问的目标域名与站点用途，原站打不开时可查看 Wayback 历史网页存档。"
+    />
+    <meta name="robots" content="noindex,nofollow" />
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <script>
+      (function () {
+        try {
+          var m = document.cookie.match(/(?:^|;\s*)eve_theme=(dark|light)(?:;|$)/);
+          var raw = m ? m[1] : localStorage.getItem('eve-tools:theme:v1');
+          var t = raw ? raw.replace(/^"+|"+$/g, '') : '';
+          if (t === 'dark') {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="antialiased selection:bg-sky-500/25 selection:text-slate-900 dark:selection:bg-sky-500/35 dark:selection:text-sky-100">
+    <div id="root"></div>
+    <script type="module" src="/src/go/main.tsx"></script>
+  </body>
+</html>

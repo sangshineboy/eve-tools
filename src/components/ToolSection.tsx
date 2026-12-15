@@ -8,6 +8,7 @@ interface ToolSectionProps {
   tools: EveTool[]
   favoriteSet: Set<string>
   density: ViewDensity
+  skipOutboundConfirm: boolean
   collapsed: boolean
   onToggleCollapsed: () => void
   onToggleFavorite: (toolId: string) => void
@@ -21,6 +22,7 @@ export function ToolSection({
   tools,
   favoriteSet,
   density,
+  skipOutboundConfirm,
   collapsed,
   onToggleCollapsed,
   onToggleFavorite,
@@ -86,6 +88,7 @@ export function ToolSection({
             tool={tool}
             isFavorite={favoriteSet.has(tool.id)}
             density={density}
+            skipOutboundConfirm={skipOutboundConfirm}
             onToggleFavorite={onToggleFavorite}
             onVisit={onVisit}
             onOpenDetail={onOpenDetail}

@@ -7,6 +7,7 @@ interface ToolIconProps {
   tool: Pick<EveTool, 'id' | 'name' | 'url' | 'iconUrl' | 'iconColor' | 'shortCode'>
   size?: ToolIconSize
   className?: string
+  assetBasePrefix?: string
 }
 
 const SIZE_CLASSES: Record<
@@ -45,10 +46,22 @@ const SIZE_CLASSES: Record<
   },
 }
 
-function buildCandidates(url: string, iconUrl?: string): string[] {
+function normalizeIconPath(iconUrl: string, assetBasePrefix?: string): string {
+  if (!assetBasePrefix) return iconUrl
+  if (iconUrl.startsWith('./')) {
+    return `${assetBasePrefix.replace(/\/+$/, '')}/${iconUrl.slice(2)}`
+  }
+  return iconUrl
+}
+
+function buildCandidates(
+  url: string,
+  iconUrl?: string,
+  assetBasePrefix?: string
+): string[] {
   const list: string[] = []
   if (iconUrl) {
-    list.push(iconUrl)
+    list.push(normalizeIconPath(iconUrl, assetBasePrefix))
   }
   try {
     const parsed = new URL(url)
@@ -64,10 +77,15 @@ function buildCandidates(url: string, iconUrl?: string): string[] {
   return list
 }
 
-export function ToolIcon({ tool, size = 'lg', className = '' }: ToolIconProps) {
+export function ToolIcon({
+  tool,
+  size = 'lg',
+  className = '',
+  assetBasePrefix,
+}: ToolIconProps) {
   const candidates = useMemo(
-    () => buildCandidates(tool.url, tool.iconUrl),
-    [tool.url, tool.iconUrl]
+    () => buildCandidates(tool.url, tool.iconUrl, assetBasePrefix),
+    [tool.url, tool.iconUrl, assetBasePrefix]
   )
   const [candidateIndex, setCandidateIndex] = useState(0)
 

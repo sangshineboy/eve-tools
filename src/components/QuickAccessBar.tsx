@@ -16,6 +16,7 @@ import type {
   ViewDensity,
 } from '../types/tool'
 import { formatRelativeTime } from '../utils/iconMap'
+import { resolveOutboundLink } from '../utils/outbound'
 import { ToolIcon } from './ToolIcon'
 
 interface QuickAccessBarProps {
@@ -26,6 +27,7 @@ interface QuickAccessBarProps {
   onQuickFilterChange: (mode: QuickFilterMode) => void
   density: ViewDensity
   onToggleDensity: () => void
+  skipOutboundConfirm: boolean
   favoriteTools: EveTool[]
   recentTools: (RecentVisit & { tool: EveTool })[]
   showQuickShelves: boolean
@@ -50,6 +52,7 @@ export function QuickAccessBar({
   onQuickFilterChange,
   density,
   onToggleDensity,
+  skipOutboundConfirm,
   favoriteTools,
   recentTools,
   showQuickShelves,
@@ -195,12 +198,12 @@ export function QuickAccessBar({
                 </button>
               </div>
               <div id={favoritesId} className={favoritesExpanded ? 'mt-2.5 grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap' : 'hidden'}>
-                {favoritesExpanded && favoriteTools.slice(0, 10).map((tool) => (
+                {favoritesExpanded && favoriteTools.slice(0, 10).map((tool) => {
+                  const linkProps = resolveOutboundLink(tool, skipOutboundConfirm)
+                  return (
                   <a
                     key={tool.id}
-                    href={tool.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    {...linkProps}
                     onClick={() => onVisit(tool.id)}
                     className="group flex min-w-0 items-center gap-1.5 rounded-lg border border-slate-200/90 bg-slate-50/90 px-2 py-1.5 text-xs text-slate-700 transition hover:border-amber-400/60 hover:bg-amber-500/10 hover:text-slate-950 sm:inline-flex sm:px-2.5 sm:py-1 dark:border-slate-700/80 dark:bg-slate-900/75 dark:text-slate-200 dark:hover:border-amber-400/45 dark:hover:text-amber-200"
                   >
@@ -210,7 +213,8 @@ export function QuickAccessBar({
                     </span>
                     <ExternalLink className="hidden h-3 w-3 shrink-0 opacity-0 transition group-hover:opacity-70 sm:block" />
                   </a>
-                ))}
+                  )
+                })}
               </div>
             </section>
           )}
@@ -239,12 +243,12 @@ export function QuickAccessBar({
                 </button>
               </div>
               <div id={recentsId} className={recentsExpanded ? 'mt-2.5 grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap' : 'hidden'}>
-                {recentsExpanded && recentTools.slice(0, 8).map(({ tool, visitedAt }) => (
+                {recentsExpanded && recentTools.slice(0, 8).map(({ tool, visitedAt }) => {
+                  const linkProps = resolveOutboundLink(tool, skipOutboundConfirm)
+                  return (
                   <a
                     key={tool.id}
-                    href={tool.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    {...linkProps}
                     onClick={() => onVisit(tool.id)}
                     className="flex min-w-0 items-center justify-between gap-1 rounded-lg border border-slate-200/90 bg-slate-50/90 px-2 py-1.5 text-xs text-slate-700 transition hover:border-cyan-400/60 hover:bg-cyan-500/10 sm:inline-flex sm:justify-start sm:gap-1.5 sm:px-2.5 sm:py-1 dark:border-slate-700/80 dark:bg-slate-900/75 dark:text-slate-200 dark:hover:border-cyan-400/45 dark:hover:text-cyan-200"
                   >
@@ -256,7 +260,8 @@ export function QuickAccessBar({
                       {formatRelativeTime(visitedAt)}
                     </span>
                   </a>
-                ))}
+                  )
+                })}
               </div>
             </section>
           )}

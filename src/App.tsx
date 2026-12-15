@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { ExternalLink, Plus, RotateCcw, SearchX } from 'lucide-react'
+import { ExternalLink, HelpCircle, Plus, RotateCcw, SearchX } from 'lucide-react'
 import { AddToolModal } from './components/AddToolModal'
 import { BackToTop } from './components/BackToTop'
 import { BilibiliTutorialLink } from './components/BilibiliTutorialLink'
@@ -18,6 +18,7 @@ import { Sidebar } from './components/Sidebar'
 import { ToolCard } from './components/ToolCard'
 import { ToolDetailModal } from './components/ToolDetailModal'
 import { ToolSection } from './components/ToolSection'
+import { VisitorStatsInfoModal } from './components/VisitorStatsInfoModal'
 import { TOOL_CATEGORIES } from './data/categories'
 import { useEveToolsState } from './hooks/useEveToolsState'
 import type { CategoryId, EveTool } from './types/tool'
@@ -38,6 +39,7 @@ export function App() {
   const [dataModalOpen, setDataModalOpen] = useState(false)
   const [clockModalOpen, setClockModalOpen] = useState(false)
   const [feedbackModalOpen, setFeedbackModalOpen] = useState(false)
+  const [statsInfoModalOpen, setStatsInfoModalOpen] = useState(false)
   const friendLinksDialog = useRef<HTMLDialogElement>(null)
   const header = useRef<HTMLElement>(null)
   const filterAnchor = useRef<HTMLDivElement>(null)
@@ -209,25 +211,6 @@ export function App() {
 
   return (
     <div className="min-h-screen text-slate-900 dark:text-slate-100">
-      {/* 临时备案维护公告横幅：备案通过恢复上线后删除本段 */}
-      <div
-        role="status"
-        className="border-b border-amber-300/80 bg-amber-50 text-amber-950 dark:border-amber-400/25 dark:bg-amber-500/12 dark:text-amber-100"
-      >
-        <div className="mx-auto flex max-w-[1600px] items-start justify-start gap-2 px-3 py-2 text-xs leading-relaxed sm:items-center sm:justify-center sm:gap-2.5 sm:px-5 sm:text-[13px]">
-          <span className="mt-0.5 shrink-0 rounded-full border border-amber-700/25 bg-amber-500/15 px-2 py-0.5 text-[11px] font-bold text-amber-900 sm:mt-0 dark:border-amber-300/35 dark:bg-amber-400/20 dark:text-amber-200">
-            备案公告
-          </span>
-          <p className="min-w-0">
-            本站正在申请 ICP 备案，将于
-            <strong className="font-bold text-amber-950 dark:text-white">
-              今晚 24:00
-            </strong>
-            起暂停访问配合审核，取得备案号后立即恢复上线，感谢理解与等待。
-          </p>
-        </div>
-      </div>
-
       <Header
         ref={header}
         searchQuery={state.searchQuery}
@@ -329,6 +312,7 @@ export function App() {
               onQuickFilterChange={state.setQuickFilter}
               density={state.density}
               onToggleDensity={state.toggleDensity}
+              skipOutboundConfirm={state.skipOutboundConfirm}
               favoriteTools={state.favoriteTools}
               recentTools={state.recentTools}
               showQuickShelves={
@@ -389,6 +373,7 @@ export function App() {
                     tool={tool}
                     isFavorite={state.favoriteSet.has(tool.id)}
                     density={state.density}
+                    skipOutboundConfirm={state.skipOutboundConfirm}
                     onToggleFavorite={state.toggleFavorite}
                     onVisit={state.recordVisit}
                     onOpenDetail={setDetailTool}
@@ -408,6 +393,7 @@ export function App() {
                     tools={toolsByCategory[category.id]}
                     favoriteSet={state.favoriteSet}
                     density={state.density}
+                    skipOutboundConfirm={state.skipOutboundConfirm}
                     collapsed={collapsedCategories[category.id] === true}
                     onToggleCollapsed={() => setCollapsedCategories((current) => ({
                       ...current,
@@ -443,7 +429,18 @@ export function App() {
                   </a>
                   高密度聚合体验，献给所有新伊甸飞行员。Fly Safe o7
                 </p>
-                <span data-eve-visitor-counts role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-nums" />
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
+                  <span data-eve-visitor-counts role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums" />
+                  <button
+                    type="button"
+                    onClick={() => setStatsInfoModalOpen(true)}
+                    title="查看访问统计口径与 30 分钟防刷新冷却说明"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-md border border-slate-200/90 bg-slate-50/90 px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-slate-500 transition hover:border-sky-400 hover:text-sky-600 dark:border-slate-700/80 dark:bg-slate-800/80 dark:text-slate-400 dark:hover:text-sky-300"
+                  >
+                    <HelpCircle className="h-3 w-3 shrink-0" />
+                    <span>统计说明</span>
+                  </button>
+                </div>
               </div>
               <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-400 dark:text-slate-500">
                 <span>
@@ -462,6 +459,15 @@ export function App() {
                   <span>使用教程（B站）</span>
                   <ExternalLink className="h-3 w-3" />
                 </BilibiliTutorialLink>
+                <button
+                  type="button"
+                  onClick={state.toggleSkipOutboundConfirm}
+                  className="font-medium text-emerald-600 hover:underline dark:text-emerald-400"
+                >
+                  {state.skipOutboundConfirm
+                    ? '外链安全提示：已关闭（点击开启）'
+                    : '外链安全提示：已开启（点击改为直跳）'}
+                </button>
                 <button
                   type="button"
                   onClick={() => setFeedbackModalOpen(true)}
@@ -488,9 +494,11 @@ export function App() {
       <ToolDetailModal
         tool={detailTool}
         isFavorite={detailTool ? state.favoriteSet.has(detailTool.id) : false}
+        skipOutboundConfirm={state.skipOutboundConfirm}
         relatedTools={relatedTools}
         onClose={() => setDetailTool(null)}
         onToggleFavorite={state.toggleFavorite}
+        onToggleSkipOutboundConfirm={state.toggleSkipOutboundConfirm}
         onVisit={state.recordVisit}
         onSelectRelated={setDetailTool}
         onEditCustom={(t) => {
@@ -535,6 +543,11 @@ export function App() {
       <FeedbackModal
         open={feedbackModalOpen}
         onClose={() => setFeedbackModalOpen(false)}
+      />
+
+      <VisitorStatsInfoModal
+        open={statsInfoModalOpen}
+        onClose={() => setStatsInfoModalOpen(false)}
       />
 
       <DisclaimerModal
