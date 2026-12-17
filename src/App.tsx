@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { HelpCircle, Plus, RotateCcw, SearchX } from 'lucide-react'
+import { ExternalLink, Github, HelpCircle, Plus, RotateCcw, SearchX } from 'lucide-react'
 import { AboutSiteModal } from './components/AboutSiteModal'
 import { AddToolModal } from './components/AddToolModal'
 import { BackToTop } from './components/BackToTop'
@@ -23,6 +23,7 @@ import { VisitorStatsInfoModal } from './components/VisitorStatsInfoModal'
 import { WelcomeNoticeModal } from './components/WelcomeNoticeModal'
 import {
   BRAND_NAME,
+  GITHUB_REPO_URL,
   ICP_NUMBER,
   ICP_URL,
   NOTICE_VERSION,
@@ -457,6 +458,21 @@ export function App() {
                   >
                     工具安全提示
                   </button>
+                  {GITHUB_REPO_URL && (
+                    <>
+                      <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">·</span>
+                      <a
+                        href={GITHUB_REPO_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-medium text-slate-600 hover:text-sky-600 hover:underline dark:text-slate-300 dark:hover:text-sky-300"
+                      >
+                        <Github aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                        <span>GitHub 开源仓库</span>
+                        <ExternalLink aria-hidden="true" className="h-3 w-3 shrink-0" />
+                      </a>
+                    </>
+                  )}
                 </nav>
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
                   <span data-eve-visitor-counts role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums" />
