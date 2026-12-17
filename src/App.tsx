@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { ExternalLink, HelpCircle, Plus, RotateCcw, SearchX } from 'lucide-react'
+import { HelpCircle, Plus, RotateCcw, SearchX } from 'lucide-react'
+import { AboutSiteModal } from './components/AboutSiteModal'
 import { AddToolModal } from './components/AddToolModal'
 import { BackToTop } from './components/BackToTop'
-import { BilibiliTutorialLink } from './components/BilibiliTutorialLink'
+import { ContactModal } from './components/ContactModal'
 import { DataManagerModal } from './components/DataManagerModal'
 import { EveClockModal } from './components/EveClockModal'
 import { FeedbackModal } from './components/FeedbackModal'
@@ -10,7 +11,6 @@ import { FriendLinksDialog } from './components/FriendLinksDialog'
 import { Header } from './components/Header'
 import { QuickAccessBar } from './components/QuickAccessBar'
 import {
-  DISCLAIMER_STORAGE_KEY,
   DisclaimerModal,
   SafetyNoticeBanner,
 } from './components/SafetyDisclaimer'
@@ -18,7 +18,18 @@ import { Sidebar } from './components/Sidebar'
 import { ToolCard } from './components/ToolCard'
 import { ToolDetailModal } from './components/ToolDetailModal'
 import { ToolSection } from './components/ToolSection'
+import { UsageNoticeModal } from './components/UsageNoticeModal'
 import { VisitorStatsInfoModal } from './components/VisitorStatsInfoModal'
+import { WelcomeNoticeModal } from './components/WelcomeNoticeModal'
+import {
+  BRAND_NAME,
+  ICP_NUMBER,
+  ICP_URL,
+  NOTICE_VERSION,
+  PUBLIC_SECURITY_NUMBER,
+  PUBLIC_SECURITY_URL,
+  STORAGE_KEY,
+} from './config/siteCompliance'
 import { TOOL_CATEGORIES } from './data/categories'
 import { useEveToolsState } from './hooks/useEveToolsState'
 import type { CategoryId, EveTool } from './types/tool'
@@ -40,22 +51,23 @@ export function App() {
   const [clockModalOpen, setClockModalOpen] = useState(false)
   const [feedbackModalOpen, setFeedbackModalOpen] = useState(false)
   const [statsInfoModalOpen, setStatsInfoModalOpen] = useState(false)
+  const [aboutModalOpen, setAboutModalOpen] = useState(false)
+  const [usageNoticeModalOpen, setUsageNoticeModalOpen] = useState(false)
+  const [contactModalOpen, setContactModalOpen] = useState(false)
+  const [disclaimerModalOpen, setDisclaimerModalOpen] = useState(false)
   const friendLinksDialog = useRef<HTMLDialogElement>(null)
   const header = useRef<HTMLElement>(null)
   const filterAnchor = useRef<HTMLDivElement>(null)
   const filterBar = useRef<HTMLDivElement>(null)
   const [headerHeight, setHeaderHeight] = useState(0)
   const [filterBarHeight, setFilterBarHeight] = useState(0)
-  const [disclaimerAccepted, setDisclaimerAccepted] = useState<boolean>(() => {
+  const [noticeAccepted, setNoticeAccepted] = useState<boolean>(() => {
     try {
-      return window.localStorage.getItem(DISCLAIMER_STORAGE_KEY) === '1'
+      return window.localStorage.getItem(STORAGE_KEY) === NOTICE_VERSION
     } catch {
       return false
     }
   })
-  const [disclaimerModalOpen, setDisclaimerModalOpen] = useState<boolean>(
-    () => !disclaimerAccepted
-  )
 
   useLayoutEffect(() => {
     const headerElement = header.current
@@ -73,11 +85,10 @@ export function App() {
     return () => observer.disconnect()
   }, [])
 
-  const handleAcceptDisclaimer = () => {
-    setDisclaimerAccepted(true)
-    setDisclaimerModalOpen(false)
+  const handleAcceptNotice = () => {
+    setNoticeAccepted(true)
     try {
-      window.localStorage.setItem(DISCLAIMER_STORAGE_KEY, '1')
+      window.localStorage.setItem(STORAGE_KEY, NOTICE_VERSION)
     } catch {
       // Ignore storage errors in restricted browsing modes
     }
@@ -413,22 +424,40 @@ export function App() {
 
             {/* Footer */}
             <footer className="mt-10 border-t border-slate-200/80 pt-6 pb-8 text-xs text-slate-500 dark:border-slate-800/90 dark:text-slate-400">
-              <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
-                <p>
-                  <strong className="text-slate-700 dark:text-slate-300">
-                    EVE 工具箱（EVE Toolkit）
-                  </strong>{' '}
-                  · 致敬
-                  <a
-                    href="https://www.jyshare.com/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mx-0.5 font-medium text-sky-600 hover:underline dark:text-sky-400"
+              <div className="flex flex-col justify-between gap-2.5 sm:flex-row sm:items-center">
+                <nav aria-label="站点信息" className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                  <button
+                    type="button"
+                    onClick={() => setAboutModalOpen(true)}
+                    className="font-medium text-slate-600 hover:text-sky-600 hover:underline dark:text-slate-300 dark:hover:text-sky-300"
                   >
-                    菜鸟工具
-                  </a>
-                  高密度聚合体验，献给所有新伊甸飞行员。Fly Safe o7
-                </p>
+                    关于本站
+                  </button>
+                  <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">·</span>
+                  <button
+                    type="button"
+                    onClick={() => setUsageNoticeModalOpen(true)}
+                    className="font-medium text-slate-600 hover:text-sky-600 hover:underline dark:text-slate-300 dark:hover:text-sky-300"
+                  >
+                    使用本站前必读
+                  </button>
+                  <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">·</span>
+                  <button
+                    type="button"
+                    onClick={() => setContactModalOpen(true)}
+                    className="font-medium text-slate-600 hover:text-sky-600 hover:underline dark:text-slate-300 dark:hover:text-sky-300"
+                  >
+                    反馈与申诉
+                  </button>
+                  <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">·</span>
+                  <button
+                    type="button"
+                    onClick={() => setDisclaimerModalOpen(true)}
+                    className="font-medium text-slate-600 hover:text-rose-600 hover:underline dark:text-slate-300 dark:hover:text-rose-300"
+                  >
+                    工具安全提示
+                  </button>
+                </nav>
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
                   <span data-eve-visitor-counts role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums" />
                   <button
@@ -442,48 +471,30 @@ export function App() {
                   </button>
                 </div>
               </div>
-              <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-400 dark:text-slate-500">
-                <span>
-                  EVE Online 及相关商标归 Fenris Creations 所有，本站仅做工具导航，使用任何第三方软件的封号与风控风险由使用者自负。
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setDisclaimerModalOpen(true)}
-                  className="font-medium text-rose-600 hover:underline dark:text-rose-400"
-                >
-                  免责声明与国服禁/慎用名单
-                </button>
-                <BilibiliTutorialLink
-                  className="inline-flex items-center gap-1 font-medium text-pink-600 hover:underline dark:text-pink-400"
-                >
-                  <span>使用教程（B站）</span>
-                  <ExternalLink className="h-3 w-3" />
-                </BilibiliTutorialLink>
-                <button
-                  type="button"
-                  onClick={state.toggleSkipOutboundConfirm}
-                  className="font-medium text-emerald-600 hover:underline dark:text-emerald-400"
-                >
-                  {state.skipOutboundConfirm
-                    ? '外链安全提示：已关闭（点击开启）'
-                    : '外链安全提示：已开启（点击改为直跳）'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setFeedbackModalOpen(true)}
-                  className="font-medium text-sky-600 hover:underline dark:text-sky-400"
-                >
-                  投稿 / 反馈（QQ群 684345223）
-                </button>
+              <div className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-slate-400 dark:text-slate-500">
+                <span>© 2026 {BRAND_NAME}</span>
+                <span aria-hidden="true">·</span>
                 <a
-                  href="https://github.com/sangshineboy/eve-tools"
+                  href={ICP_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-medium text-sky-600 hover:underline dark:text-sky-400"
+                  className="break-all hover:text-sky-600 hover:underline dark:hover:text-sky-300"
                 >
-                  <span>GitHub 开源仓库</span>
-                  <ExternalLink className="h-3 w-3" />
+                  {ICP_NUMBER}
                 </a>
+                {PUBLIC_SECURITY_NUMBER && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <a
+                      href={PUBLIC_SECURITY_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="break-all hover:text-sky-600 hover:underline dark:hover:text-sky-300"
+                    >
+                      {PUBLIC_SECURITY_NUMBER}
+                    </a>
+                  </>
+                )}
               </div>
             </footer>
           </div>
@@ -550,14 +561,32 @@ export function App() {
         onClose={() => setStatsInfoModalOpen(false)}
       />
 
+      <AboutSiteModal
+        open={aboutModalOpen}
+        onClose={() => setAboutModalOpen(false)}
+      />
+
+      <UsageNoticeModal
+        open={usageNoticeModalOpen}
+        onClose={() => setUsageNoticeModalOpen(false)}
+      />
+
+      <ContactModal
+        open={contactModalOpen}
+        onClose={() => setContactModalOpen(false)}
+      />
+
       <DisclaimerModal
         open={disclaimerModalOpen}
-        requireAck={!disclaimerAccepted}
-        onAccept={handleAcceptDisclaimer}
         onClose={() => setDisclaimerModalOpen(false)}
       />
 
       <FriendLinksDialog ref={friendLinksDialog} />
+
+      <WelcomeNoticeModal
+        open={!noticeAccepted}
+        onAccept={handleAcceptNotice}
+      />
 
       <div className="fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[calc(1rem+env(safe-area-inset-bottom))] z-30 flex flex-col items-end gap-2 sm:right-5 sm:bottom-[calc(1.5rem+env(safe-area-inset-bottom))]">
         <BackToTop targetRef={filterAnchor} focusRef={filterBar} />

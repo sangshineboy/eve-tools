@@ -9,11 +9,11 @@ import {
   X,
 } from 'lucide-react'
 import { BilibiliTutorialLink } from './BilibiliTutorialLink'
-
-const QQ_GROUP_NUMBER = '684345223'
-const QQ_GROUP_JOIN_URL = 'https://qm.qq.com/q/EPRc1bJbCU'
-const GITHUB_ISSUES_URL =
-  'https://github.com/sangshineboy/eve-tools/issues/new/choose'
+import {
+  GITHUB_ISSUES_URL,
+  QQ_GROUP_JOIN_URL,
+  QQ_GROUP_NUMBER,
+} from '../config/siteCompliance'
 
 interface FeedbackModalProps {
   open: boolean

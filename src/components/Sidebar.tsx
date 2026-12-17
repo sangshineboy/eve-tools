@@ -10,6 +10,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react'
+import { SITE_NAME } from '../config/siteCompliance'
 import { TOOL_CATEGORIES } from '../data/categories'
 import type { NavSection } from '../hooks/useEveToolsState'
 import type { CategoryId } from '../types/tool'
@@ -227,7 +228,7 @@ export function Sidebar({
             onClick={() => {
               if (isMobile) onCloseMobile()
             }}
-            title="前往 B 站观看 EVE 工具箱视频使用教程"
+            title={`前往 B 站观看 ${SITE_NAME} 视频使用教程`}
             className={`flex w-full items-center rounded-lg border border-pink-500/30 bg-pink-500/8 px-2.5 py-2 text-xs font-medium text-pink-600 transition hover:bg-pink-500/15 dark:border-pink-400/30 dark:bg-pink-500/12 dark:text-pink-300 dark:hover:bg-pink-500/20 ${
               isCollapsed ? 'justify-center' : 'justify-between gap-2'
             }`}

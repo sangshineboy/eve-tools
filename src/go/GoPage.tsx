@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { FeedbackModal } from '../components/FeedbackModal'
 import { ToolIcon } from '../components/ToolIcon'
+import { BRAND_NAME, SITE_NAME } from '../config/siteCompliance'
 import { CATEGORY_MAP } from '../data/categories'
 import { DEFAULT_EVE_TOOLS } from '../data/tools'
 import type { EveTool, ThemeMode } from '../types/tool'
@@ -152,9 +153,9 @@ export function GoPage() {
 
   useEffect(() => {
     if (tool) {
-      document.title = `前往 ${tool.name} · EVE 工具箱`
+      document.title = `前往 ${tool.name} · ${SITE_NAME}`
     } else {
-      document.title = '未找到目标站点 · EVE 工具箱'
+      document.title = `未找到目标站点 · ${SITE_NAME}`
     }
   }, [tool])
 
@@ -227,7 +228,7 @@ export function GoPage() {
                 alt=""
                 className="h-5.5 w-5.5 shrink-0 rounded-md"
               />
-              <span className="truncate">EVE 工具箱</span>
+              <span className="truncate">{SITE_NAME}</span>
             </a>
             <span
               aria-hidden="true"
@@ -265,7 +266,7 @@ export function GoPage() {
               未找到对应的工具链接
             </h1>
             <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-              请从 EVE 工具箱首页点击工具卡片进入，或检查该工具是否已下架。为防恶意跳转，本页面仅支持站内已收录或本机保存的合法链接。
+              请从 {SITE_NAME} 首页点击工具卡片进入，或检查该工具是否已下架。为防恶意跳转，本页面仅支持站内已收录或本机保存的合法链接。
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
               <a
@@ -273,7 +274,7 @@ export function GoPage() {
                 className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-sky-500 dark:bg-sky-500 dark:text-slate-950 dark:hover:bg-sky-400"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
-                <span>返回 EVE 工具箱</span>
+                <span>返回 {BRAND_NAME}</span>
               </a>
               <button
                 type="button"
@@ -290,7 +291,7 @@ export function GoPage() {
             {/* Concise Baidu-Baike-style Top Notice */}
             <div className="border-b border-slate-200/85 bg-slate-50/90 px-4 py-3 text-xs leading-relaxed text-slate-600 sm:px-6 dark:border-slate-800 dark:bg-[#0a1120] dark:text-slate-300">
               <p>
-                您即将离开 EVE 工具箱访问外部网站（最近核验{' '}
+                您即将离开 {SITE_NAME} 访问外部网站（最近核验{' '}
                 <span className="font-mono-num font-medium text-slate-700 dark:text-slate-200">
                   {verifiedAt}
                 </span>
@@ -530,7 +531,7 @@ export function GoPage() {
                   <span>下次直接跳转，不再经过此安全提示页</span>
                 </label>
                 <span className="pl-6 text-[11px] text-slate-400 sm:pl-0 dark:text-slate-500">
-                  可在首页页脚随时恢复
+                  可在工具详情页随时恢复
                 </span>
               </div>
             </div>

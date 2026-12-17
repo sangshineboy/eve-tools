@@ -10,9 +10,8 @@ import {
   ShieldAlert,
   X,
 } from 'lucide-react'
+import { SITE_NAME } from '../config/siteCompliance'
 import { BilibiliTutorialLink } from './BilibiliTutorialLink'
-
-export const DISCLAIMER_STORAGE_KEY = 'eve-tools:disclaimer-accepted:v1'
 
 const EVE_THIRD_PARTY_POLICY_URL =
   'https://support.eveonline.com/hc/en-us/articles/8564030965660-Third-Party-Policies'
@@ -209,7 +208,7 @@ export function SafetyNoticeBanner({
 
   return (
     <section
-      aria-label="免责声明与官方第三方工具政策"
+      aria-label="第三方工具安全提示与官方政策"
       className="rounded-xl border border-rose-500/30 bg-gradient-to-r from-rose-500/[0.08] via-amber-500/[0.05] to-white/90 px-4 py-3 shadow-xs backdrop-blur-sm dark:border-rose-400/25 dark:from-rose-500/12 dark:via-amber-500/[0.06] dark:to-[#0e1728]/90"
     >
       <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
@@ -254,11 +253,11 @@ export function SafetyNoticeBanner({
             onClick={onOpenDisclaimerModal}
             className="rounded-lg border border-slate-200/90 bg-white/85 px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:border-sky-400 hover:text-sky-600 dark:border-slate-700 dark:bg-slate-900/75 dark:text-slate-300 dark:hover:text-sky-300"
           >
-            完整免责声明
+            工具安全提示
           </button>
 
           <BilibiliTutorialLink
-            title="前往 B 站观看 EVE 工具箱视频使用教程"
+            title={`前往 B 站观看 ${SITE_NAME} 视频使用教程`}
             className="inline-flex items-center gap-1 rounded-lg border border-pink-500/35 bg-pink-500/10 px-2.5 py-1.5 text-xs font-semibold text-pink-600 transition hover:bg-pink-500/18 dark:border-pink-400/35 dark:bg-pink-500/15 dark:text-pink-300 dark:hover:bg-pink-500/25"
           >
             <PlayCircle className="h-3.5 w-3.5" />
@@ -278,38 +277,31 @@ export function SafetyNoticeBanner({
 
 interface DisclaimerModalProps {
   open: boolean
-  requireAck: boolean
-  onAccept: () => void
   onClose: () => void
 }
 
-export function DisclaimerModal({
-  open,
-  requireAck,
-  onAccept,
-  onClose,
-}: DisclaimerModalProps) {
+export function DisclaimerModal({ open, onClose }: DisclaimerModalProps) {
   useEffect(() => {
-    if (!open || requireAck) return
+    if (!open) return
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [open, requireAck, onClose])
+  }, [open, onClose])
 
   if (!open) return null
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-xs"
-      onClick={requireAck ? undefined : onClose}
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/75 p-3 backdrop-blur-xs sm:p-4"
+      onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="disclaimer-modal-title"
-        className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-rose-500/35 bg-white shadow-2xl dark:border-rose-400/30 dark:bg-[#0d1526]"
+        className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-rose-500/35 bg-white shadow-2xl dark:border-rose-400/30 dark:bg-[#0d1526] sm:max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -323,7 +315,7 @@ export function DisclaimerModal({
                 id="disclaimer-modal-title"
                 className="text-base font-bold text-slate-900 dark:text-slate-100"
               >
-                免责声明与安全使用须知（请先阅读）
+                第三方工具安全使用提示
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 第三方工具使用风险与国服、欧服官方规定
@@ -331,24 +323,22 @@ export function DisclaimerModal({
             </div>
           </div>
 
-          {!requireAck && (
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="关闭免责声明"
-              className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
-            >
-              <X className="h-4.5 w-4.5" />
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="关闭工具安全提示"
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+          >
+            <X className="h-4.5 w-4.5" />
+          </button>
         </div>
 
         {/* Scrollable Content */}
-        <div className="space-y-4 overflow-y-auto p-5">
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-4 sm:p-5">
           {/* Disclaimer points */}
           <div className="rounded-xl border border-slate-200/90 bg-slate-50/90 p-4 dark:border-slate-800 dark:bg-slate-900/60">
             <h3 className="mb-2 text-xs font-bold tracking-wide text-slate-800 uppercase dark:text-slate-200">
-              一、本站免责声明
+              一、第三方工具使用说明
             </h3>
             <ol className="list-decimal space-y-2 pl-4 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
               <li>
@@ -395,24 +385,18 @@ export function DisclaimerModal({
         </div>
 
         {/* Footer Action */}
-        <div className="flex flex-col gap-2.5 border-t border-slate-200/90 bg-slate-50/80 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800 dark:bg-[#090f1d]/90">
+        <div className="flex shrink-0 flex-col gap-2.5 border-t border-slate-200/90 bg-slate-50/80 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5 dark:border-slate-800 dark:bg-[#090f1d]/90">
           <p className="text-[11px] text-slate-500 dark:text-slate-400">
-            {requireAck
-              ? '确认后将记住您的选择，不再重复弹出；您随时可在页面顶部或页脚重温本说明。'
-              : '安全飞船，合规游戏。Fly Safe o7'}
+            安全飞船，合规游戏。详细权利与隐私声明见《使用本站前必读》。
           </p>
 
           <button
             type="button"
-            onClick={requireAck ? onAccept : onClose}
+            onClick={onClose}
             className="inline-flex w-full shrink-0 items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm shadow-rose-500/25 transition hover:bg-rose-500 sm:w-auto sm:py-2 dark:bg-rose-500 dark:hover:bg-rose-400"
           >
             <CheckCircle2 className="h-4 w-4" />
-            <span>
-              {requireAck
-                ? '我已阅读并知晓风险自负，继续进入'
-                : '我已知晓，关闭'}
-            </span>
+            <span>我已知晓，关闭</span>
           </button>
         </div>
       </div>

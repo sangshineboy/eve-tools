@@ -3,16 +3,28 @@ import type { Ref } from 'react'
 
 const FRIEND_LINKS = [
   {
-    name: 'EVE 梗指南',
+    name: '星海漫游笔记',
     url: 'https://xn--eve-0i3e503eduh.top/',
     displayHost: 'eve梗指南.top',
-    description: '查阅 EVE 中文社区的梗、黑话和名场面，了解它们的来历与出处。',
+    description: '个人太空科幻名词解释、读书心得与日常随笔记录，以及同系列子站点入口。',
   },
   {
-    name: 'EVE 视频榜',
+    name: '星海漫游笔记 · 工具箱',
+    url: 'https://tools.xn--eve-0i3e503eduh.top/',
+    displayHost: 'tools.eve梗指南.top',
+    description: '个人学习与资料归档用途的常用工具索引，按用途分类整理实用站点。',
+  },
+  {
+    name: '星海漫游笔记 · 视频榜',
     url: 'https://videos.xn--eve-0i3e503eduh.top/',
     displayHost: 'videos.eve梗指南.top',
-    description: '查看 B 站 EVE 端游与手游《无烬星河》的历史热门视频排名，并按条件筛选和查看计分依据。',
+    description: '整理 B 站 EVE 端游与手游《无烬星河》的历史热门视频排名，并按条件筛选和查看计分依据。',
+  },
+  {
+    name: '星海漫游笔记 · 故事榜',
+    url: 'https://tieba.xn--eve-0i3e503eduh.top/',
+    displayHost: 'tieba.eve梗指南.top',
+    description: '整理经典故事与玩家回忆内容，方便个人查阅与回顾。',
   },
 ]
 

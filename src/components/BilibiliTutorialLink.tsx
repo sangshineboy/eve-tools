@@ -1,6 +1,7 @@
 import type { ComponentPropsWithoutRef } from 'react'
+import { BILIBILI_TUTORIAL_BVID } from '../config/siteCompliance'
 
-const TUTORIAL_BVID = 'BV1RJkez1E9f'
+const TUTORIAL_BVID = BILIBILI_TUTORIAL_BVID
 const TUTORIAL_AID = '117732569844414'
 const WEB_URL = `https://www.bilibili.com/video/${TUTORIAL_BVID}`
 const MOBILE_WEB_URL = `https://m.bilibili.com/video/${TUTORIAL_BVID}`

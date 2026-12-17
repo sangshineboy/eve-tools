@@ -8,6 +8,7 @@ import {
   Upload,
   X,
 } from 'lucide-react'
+import { SITE_NAME } from '../config/siteCompliance'
 import type { BackupPayload } from '../types/tool'
 
 function parseBackupPayload(raw: string): BackupPayload {
@@ -126,7 +127,7 @@ export function DataManagerModal({
           const ok = applyBackupJson(
             clipText,
             '已从剪贴板粘贴 JSON 并恢复备份，收藏夹与自定义工具已同步。',
-            '剪贴板内容不是有效的 EVE 工具箱备份 JSON，请在下方手动粘贴。'
+            `剪贴板内容不是有效的 ${SITE_NAME} 备份 JSON，请在下方手动粘贴。`
           )
           if (ok) return
         }
@@ -146,7 +147,7 @@ export function DataManagerModal({
     applyBackupJson(
       pasteText,
       'JSON 备份恢复成功，收藏夹与自定义工具已同步。',
-      'JSON 格式无效，请粘贴由 EVE 工具箱复制或导出的备份内容。'
+      `JSON 格式无效，请粘贴由 ${SITE_NAME} 复制或导出的备份内容。`
     )
   }
 
@@ -158,7 +159,7 @@ export function DataManagerModal({
       applyBackupJson(
         String(reader.result ?? ''),
         '备份数据导入成功，收藏夹与自定义工具已同步恢复。',
-        '文件格式无效，请选择由 EVE 工具箱导出的 JSON 备份文件。'
+        `文件格式无效，请选择由 ${SITE_NAME} 导出的 JSON 备份文件。`
       )
       if (fileInputRef.current) fileInputRef.current.value = ''
     }

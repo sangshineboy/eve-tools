@@ -12,6 +12,7 @@ import {
   Sun,
   X,
 } from 'lucide-react'
+import { BRAND_NAME, SITE_NAME } from '../config/siteCompliance'
 import type { ServerScope, ThemeMode, ViewDensity } from '../types/tool'
 import { BilibiliTutorialLink } from './BilibiliTutorialLink'
 
@@ -113,6 +114,7 @@ export function Header({
           <button
             type="button"
             onClick={onLogoClick}
+            title={SITE_NAME}
             className="group flex items-center gap-2.5 text-left focus:outline-none"
           >
             <div className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-sky-500/35 bg-gradient-to-br from-sky-500/20 via-cyan-500/10 to-slate-900 shadow-inner">
@@ -135,16 +137,16 @@ export function Header({
               </svg>
             </div>
             <div className="hidden sm:block">
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-baseline gap-1">
                 <span className="text-[15px] font-bold tracking-tight text-slate-900 group-hover:text-sky-600 dark:text-slate-100 dark:group-hover:text-sky-300">
-                  EVE 工具箱
+                  {BRAND_NAME}
                 </span>
-                <span className="rounded bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-semibold tracking-wider text-sky-600 dark:text-sky-300">
-                  NEW EDEN
+                <span className="text-[13px] font-semibold whitespace-nowrap text-slate-500 dark:text-slate-400">
+                  · 工具箱
                 </span>
               </div>
               <p className="text-[11px] leading-tight text-slate-500 dark:text-slate-400">
-                宁静 / 晨曦 / 曙光 聚合导航
+                EVE 工具索引 · 个人学习与资料归档
               </p>
             </div>
           </button>
@@ -229,7 +231,7 @@ export function Header({
           </button>
 
           <BilibiliTutorialLink
-            title="前往 B 站观看 EVE 工具箱视频使用教程"
+            title={`前往 B 站观看 ${SITE_NAME} 视频使用教程`}
             className="hidden h-9 items-center gap-1.5 rounded-lg border border-pink-500/35 bg-pink-500/10 px-2.5 text-xs font-medium text-pink-600 transition hover:bg-pink-500/18 md:inline-flex dark:border-pink-400/35 dark:bg-pink-500/15 dark:text-pink-300 dark:hover:bg-pink-500/25"
           >
             <PlayCircle className="h-4 w-4" />
