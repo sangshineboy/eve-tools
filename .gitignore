@@ -23,3 +23,13 @@ dist-ssr
 *.sln
 *.sw?
 .commandcode/
+
+# SSH deploy keys
+deploy_key
+deploy_key.pub
+id_rsa
+id_rsa.pub
+id_ed25519
+id_ed25519.pub
+*.pem
+*.key
