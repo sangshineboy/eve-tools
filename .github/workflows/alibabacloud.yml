@@ -15,6 +15,7 @@ concurrency:
 
 jobs:
   build-and-deploy:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
 
     steps:
@@ -43,7 +44,13 @@ jobs:
         env:
           SSH_PRIVATE_KEY: ${{ secrets.SSH_KEY }}
           REMOTE_HOST: ${{ secrets.REMOTE_HOST }}
-          REMOTE_USER: "root"
+          REMOTE_USER: ${{ secrets.REMOTE_USER || 'root' }}
           TARGET: "/www/wwwroot/eve-tools"
           SOURCE: "dist/"
-          ARGS: "-rltgoDzvO --delete --exclude=.user.ini --exclude=.well-known"
+          ARGS: "-rltgoDzvO --delete --exclude=.user.ini --exclude=.well-known --exclude=.htaccess"
+
+      - name: Verify deployed site availability
+        if: vars.HEALTHCHECK_URL != ''
+        env:
+          HEALTHCHECK_URL: ${{ vars.HEALTHCHECK_URL }}
+        run: curl -fsSL --retry 3 --retry-delay 5 --max-time 15 -o /dev/null "$HEALTHCHECK_URL"
