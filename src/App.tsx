@@ -260,7 +260,7 @@ export function App() {
         />
 
         <main
-          className="min-w-0 flex-1 px-4 pt-5 pb-24 sm:px-6 lg:px-7"
+          className="min-w-0 flex-1 px-4 pt-5 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-7"
           style={{
             '--tool-header-height': `${headerHeight}px`,
             '--tool-filter-height': `${filterBarHeight}px`,
@@ -424,7 +424,7 @@ export function App() {
             )}
 
             {/* Footer */}
-            <footer className="mt-10 border-t border-slate-200/80 pt-6 pb-8 text-xs text-slate-500 dark:border-slate-800/90 dark:text-slate-400">
+            <footer className="mt-10 border-t border-slate-200/80 pt-5 pb-2 pr-12 text-xs text-slate-500 dark:border-slate-800/90 dark:text-slate-400">
               <div className="flex flex-col justify-between gap-2.5 sm:flex-row sm:items-center">
                 <nav aria-label="站点信息" className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                   <button

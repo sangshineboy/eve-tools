@@ -9,12 +9,6 @@ const FRIEND_LINKS = [
     description: '个人太空科幻名词解释、读书心得与日常随笔记录，以及同系列子站点入口。',
   },
   {
-    name: '星海漫游笔记 · 工具箱',
-    url: 'https://tools.xn--eve-0i3e503eduh.top/',
-    displayHost: 'tools.eve梗指南.top',
-    description: '个人学习与资料归档用途的常用工具索引，按用途分类整理实用站点。',
-  },
-  {
     name: '星海漫游笔记 · 视频榜',
     url: 'https://videos.xn--eve-0i3e503eduh.top/',
     displayHost: 'videos.eve梗指南.top',

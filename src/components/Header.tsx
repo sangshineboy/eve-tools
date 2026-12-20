@@ -115,27 +115,15 @@ export function Header({
             type="button"
             onClick={onLogoClick}
             title={SITE_NAME}
-            className="group flex items-center gap-2.5 text-left focus:outline-none"
+            className="group flex items-center gap-2.5 rounded-lg text-left focus-visible:ring-2 focus-visible:ring-sky-500/70 focus-visible:ring-offset-2 focus-visible:outline-none dark:focus-visible:ring-sky-400/70 dark:focus-visible:ring-offset-[#090f1d]"
           >
-            <div className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-sky-500/35 bg-gradient-to-br from-sky-500/20 via-cyan-500/10 to-slate-900 shadow-inner">
-              <svg viewBox="0 0 36 36" className="h-5.5 w-5.5" fill="none">
-                <polygon
-                  points="18,3 31,10.5 31,25.5 18,33 5,25.5 5,10.5"
-                  className="stroke-sky-500 dark:stroke-sky-400"
-                  strokeWidth="2"
-                  fill="currentColor"
-                  fillOpacity="0.08"
-                />
-                <circle
-                  cx="18"
-                  cy="18"
-                  r="5.2"
-                  className="stroke-sky-600 dark:stroke-cyan-300"
-                  strokeWidth="1.8"
-                />
-                <circle cx="18" cy="18" r="2" className="fill-amber-400" />
-              </svg>
-            </div>
+            <img
+              src="./favicon.svg"
+              alt=""
+              width={36}
+              height={36}
+              className="h-9 w-9 shrink-0 rounded-lg shadow-xs"
+            />
             <div className="hidden sm:block">
               <div className="flex items-baseline gap-1">
                 <span className="text-[15px] font-bold tracking-tight text-slate-900 group-hover:text-sky-600 dark:text-slate-100 dark:group-hover:text-sky-300">
