@@ -20,12 +20,6 @@ const FRIEND_LINKS = [
     displayHost: 'videos.eve梗指南.top',
     description: '整理 B 站 EVE 端游与手游《无烬星河》的历史热门视频排名，并按条件筛选和查看计分依据。',
   },
-  {
-    name: '星海漫游笔记 · 故事榜',
-    url: 'https://tieba.xn--eve-0i3e503eduh.top/',
-    displayHost: 'tieba.eve梗指南.top',
-    description: '整理经典故事与玩家回忆内容，方便个人查阅与回顾。',
-  },
 ]
 
 export function FriendLinksDialog({ ref }: { ref: Ref<HTMLDialogElement> }) {
