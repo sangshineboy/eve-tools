@@ -74,6 +74,12 @@ export function FullNoticeSections({ idPrefix }: { idPrefix?: string }) {
                 </strong>
               )}
               {item.text}
+              {item.termsUrl && (
+                <>
+                  <br /><span lang="en">{item.english}</span>
+                  <br /><a className="underline" href={item.termsUrl} target="_blank" rel="noopener noreferrer">EVE Online 内容创作条款 ↗</a>
+                </>
+              )}
             </li>
           ))}
         </ol>
