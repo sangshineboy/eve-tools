@@ -47,7 +47,7 @@ jobs:
           REMOTE_USER: ${{ secrets.REMOTE_USER || 'root' }}
           TARGET: "/www/wwwroot/eve-tools"
           SOURCE: "dist/"
-          ARGS: "-rltgoDzvO --delete --exclude=.user.ini --exclude=.well-known --exclude=.htaccess"
+          ARGS: "-rltgoDzvO --delete --exclude=.user.ini --exclude=.well-known --exclude=.htaccess --exclude=site-health.json"
 
       - name: Verify deployed site availability
         if: vars.HEALTHCHECK_URL != ''

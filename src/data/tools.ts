@@ -1319,26 +1319,6 @@ export const DEFAULT_EVE_TOOLS: EveTool[] = [
     iconColor: '#3b82f6',
     shortCode: 'SP',
   },
-  {
-    id: 'eve-youtube',
-    name: 'EVE Online 官方 YouTube',
-    enName: 'EVE Online YouTube',
-    url: 'https://www.youtube.com/@eveonline/videos',
-    category: 'official',
-    description: '欧服官方视频频道，发布资料片 CG 预告、EVE Fanfest 直播、Pulse 新闻与开发者访谈。',
-    detail:
-      '观看官方高质量太空 CG 宣传片、版本前瞻解析、联盟锦标赛（AT）赛事回放及新伊甸官方教程视频。',
-    server: 'tq',
-    serverNote: '全球官方频道',
-    language: 'en',
-    platform: 'web',
-    tags: ['官方视频', '资料片CG', 'Fanfest'],
-    keywords: ['youtube', '视频', '官方', 'cg', 'fanfest', 'pulse'],
-    iconUrl: './icons/eve-youtube.png',
-    iconColor: '#ef4444',
-    shortCode: 'YT',
-  },
-
   // ==================== 9. 资讯与军团生态 ====================
   {
     id: 'nga-eve',
@@ -1397,26 +1377,6 @@ export const DEFAULT_EVE_TOOLS: EveTool[] = [
     iconUrl: './icons/tieba-eve.ico',
     iconColor: '#0284c7',
     shortCode: '欧吧',
-  },
-  {
-    id: 'reddit-eve',
-    name: 'Reddit r/Eve 全球讨论区',
-    enName: 'r/Eve',
-    url: 'https://www.reddit.com/r/Eve/',
-    category: 'community',
-    description: '全球活跃的 EVE 英文讨论区，实时追踪宇宙大战、官方互动、新工具发布与热梗。',
-    detail:
-      '欧美各大联盟宣传海报、会战战报、欧服官方开发者回复与开源第三方工具首发往往最先出现在 r/Eve。',
-    server: 'tq',
-    serverNote: '全球讨论区',
-    language: 'en',
-    platform: 'web',
-    tags: ['全球讨论区', '新工具首发', '宇宙战事'],
-    keywords: ['reddit', '讨论区', '大战', '资讯', '工具发布'],
-    featured: true,
-    iconUrl: './icons/reddit-eve.png',
-    iconColor: '#f97316',
-    shortCode: 'RD',
   },
   {
     id: 'eve-forums',

@@ -15,6 +15,7 @@ import {
   SafetyNoticeBanner,
 } from './components/SafetyDisclaimer'
 import { Sidebar } from './components/Sidebar'
+import { SiteHealthBar } from './components/SiteHealthBar'
 import { ToolCard } from './components/ToolCard'
 import { ToolDetailModal } from './components/ToolDetailModal'
 import { ToolSection } from './components/ToolSection'
@@ -314,6 +315,13 @@ export function App() {
               onOpenDisclaimerModal={() => setDisclaimerModalOpen(true)}
             />
 
+            {/* Site Availability & China Direct Connectivity Summary */}
+            <SiteHealthBar
+              summary={state.healthSummary}
+              quickFilter={state.quickFilter}
+              onQuickFilterChange={state.setQuickFilter}
+            />
+
             {/* Quick filters + Favorites/Recent shelf */}
             <div ref={filterAnchor} aria-hidden="true" className="mb-0! scroll-mt-[calc(var(--tool-header-height)+0.75rem)]" />
             <QuickAccessBar
@@ -386,6 +394,7 @@ export function App() {
                     isFavorite={state.favoriteSet.has(tool.id)}
                     density={state.density}
                     skipOutboundConfirm={state.skipOutboundConfirm}
+                    health={state.healthMap[tool.id]}
                     onToggleFavorite={state.toggleFavorite}
                     onVisit={state.recordVisit}
                     onOpenDetail={setDetailTool}
@@ -404,6 +413,7 @@ export function App() {
                     category={category}
                     tools={toolsByCategory[category.id]}
                     favoriteSet={state.favoriteSet}
+                    healthMap={state.healthMap}
                     density={state.density}
                     skipOutboundConfirm={state.skipOutboundConfirm}
                     collapsed={collapsedCategories[category.id] === true}
@@ -522,6 +532,7 @@ export function App() {
         tool={detailTool}
         isFavorite={detailTool ? state.favoriteSet.has(detailTool.id) : false}
         skipOutboundConfirm={state.skipOutboundConfirm}
+        health={detailTool ? state.healthMap[detailTool.id] : undefined}
         relatedTools={relatedTools}
         onClose={() => setDetailTool(null)}
         onToggleFavorite={state.toggleFavorite}

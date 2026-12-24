@@ -7,7 +7,7 @@ import {
   Plug,
   Star,
 } from 'lucide-react'
-import type { EveTool, ViewDensity } from '../types/tool'
+import type { EveTool, SiteHealthItem, ViewDensity } from '../types/tool'
 import { extractHostname } from '../utils/iconMap'
 import { resolveOutboundLink } from '../utils/outbound'
 import { ToolIcon } from './ToolIcon'
@@ -17,6 +17,7 @@ interface ToolCardProps {
   isFavorite: boolean
   density: ViewDensity
   skipOutboundConfirm: boolean
+  health?: SiteHealthItem
   onToggleFavorite: (toolId: string) => void
   onVisit: (toolId: string) => void
   onOpenDetail: (tool: EveTool) => void
@@ -55,6 +56,7 @@ export function ToolCard({
   isFavorite,
   density,
   skipOutboundConfirm,
+  health,
   onToggleFavorite,
   onVisit,
   onOpenDetail,
@@ -205,6 +207,58 @@ export function ToolCard({
           >
             {LANG_LABEL[tool.language]}
           </span>
+
+          {health?.chinaDirect === 'direct' && (
+            <span
+              title={
+                health.latencyMs
+                  ? `国内可直连（最近响应 ${health.latencyMs}ms）`
+                  : '国内网络通常可直接访问'
+              }
+              className={`inline-flex items-center rounded-md border border-teal-500/30 bg-teal-500/12 px-1.5 py-0.5 font-medium whitespace-nowrap text-teal-700 dark:text-teal-300 ${
+                isCompact ? 'text-[10px] sm:text-[10.5px]' : 'text-[10.5px]'
+              }`}
+            >
+              国内直连
+            </span>
+          )}
+
+          {health?.chinaDirect === 'slow' && (
+            <span
+              title={
+                health.latencyMs
+                  ? `国内可直连但海外线路响应较慢（最近响应 ${health.latencyMs}ms）`
+                  : '国内可直连但海外线路响应偏慢'
+              }
+              className={`inline-flex items-center rounded-md border border-amber-500/30 bg-amber-500/12 px-1.5 py-0.5 font-medium whitespace-nowrap text-amber-700 dark:text-amber-300 ${
+                isCompact ? 'text-[10px] sm:text-[10.5px]' : 'text-[10.5px]'
+              }`}
+            >
+              直连较慢
+            </span>
+          )}
+
+          {health?.chinaDirect === 'proxy' && (
+            <span
+              title="国内直连可能超时或无法打开"
+              className={`inline-flex items-center rounded-md border border-orange-500/30 bg-orange-500/12 px-1.5 py-0.5 font-medium whitespace-nowrap text-orange-700 dark:text-orange-300 ${
+                isCompact ? 'text-[10px] sm:text-[10.5px]' : 'text-[10.5px]'
+              }`}
+            >
+              访问受限
+            </span>
+          )}
+
+          {health?.available === 'down' && (
+            <span
+              title="最近巡检检测到目标站响应异常，可能暂时无法打开"
+              className={`inline-flex items-center rounded-md border border-rose-500/35 bg-rose-500/12 px-1.5 py-0.5 font-medium whitespace-nowrap text-rose-700 dark:text-rose-300 ${
+                isCompact ? 'text-[10px] sm:text-[10.5px]' : 'text-[10.5px]'
+              }`}
+            >
+              暂不可用
+            </span>
+          )}
 
           {tool.platform === 'desktop' && (
             <span

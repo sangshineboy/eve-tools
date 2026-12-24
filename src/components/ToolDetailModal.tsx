@@ -14,7 +14,7 @@ import {
   X,
 } from 'lucide-react'
 import { CATEGORY_MAP } from '../data/categories'
-import type { EveTool } from '../types/tool'
+import type { EveTool, SiteHealthItem } from '../types/tool'
 import { extractHostname } from '../utils/iconMap'
 import { buildSnapshotHref, resolveOutboundLink } from '../utils/outbound'
 import { ToolIcon } from './ToolIcon'
@@ -23,6 +23,7 @@ interface ToolDetailModalProps {
   tool: EveTool | null
   isFavorite: boolean
   skipOutboundConfirm: boolean
+  health?: SiteHealthItem
   relatedTools: EveTool[]
   onClose: () => void
   onToggleFavorite: (toolId: string) => void
@@ -37,6 +38,7 @@ export function ToolDetailModal({
   tool,
   isFavorite,
   skipOutboundConfirm,
+  health,
   relatedTools,
   onClose,
   onToggleFavorite,
@@ -121,6 +123,26 @@ export function ToolDetailModal({
                 {tool.openSource && (
                   <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[11px] text-emerald-700 dark:text-emerald-300">
                     开源项目
+                  </span>
+                )}
+                {health?.chinaDirect === 'direct' && (
+                  <span className="rounded bg-teal-500/15 px-1.5 py-0.5 text-[11px] font-medium text-teal-700 dark:text-teal-300">
+                    国内直连{health.latencyMs ? ` · ${health.latencyMs}ms` : ''}
+                  </span>
+                )}
+                {health?.chinaDirect === 'slow' && (
+                  <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-300">
+                    直连较慢{health.latencyMs ? ` · ${health.latencyMs}ms` : ''}
+                  </span>
+                )}
+                {health?.chinaDirect === 'proxy' && (
+                  <span className="rounded bg-orange-500/15 px-1.5 py-0.5 text-[11px] font-medium text-orange-700 dark:text-orange-300">
+                    访问受限
+                  </span>
+                )}
+                {health?.available === 'down' && (
+                  <span className="rounded bg-rose-500/15 px-1.5 py-0.5 text-[11px] font-medium text-rose-700 dark:text-rose-300">
+                    最近巡检异常
                   </span>
                 )}
               </div>

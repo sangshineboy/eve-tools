@@ -53,12 +53,34 @@ export interface EveTool {
   verifiedAt?: string
 }
 
+export type SiteAvailability = 'up' | 'down' | 'unknown'
+
+export type ChinaDirectStatus = 'direct' | 'slow' | 'proxy' | 'unknown'
+
+export interface SiteHealthItem {
+  available: SiteAvailability
+  chinaDirect: ChinaDirectStatus
+  statusCode?: number
+  latencyMs?: number
+  checkedAt?: string
+}
+
+export interface SiteHealthReport {
+  generatedAt: string
+  source: 'baseline' | 'cn-server' | 'global' | 'merged'
+  items: Record<string, SiteHealthItem>
+}
+
 export type QuickFilterMode =
   | 'all'
   | 'zh'
   | 'desktop'
   | 'opensource'
   | 'featured'
+  | 'direct'
+  | 'slow'
+  | 'proxy'
+  | 'available'
 
 export type ViewDensity = 'comfortable' | 'compact'
 

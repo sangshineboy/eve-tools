@@ -39,6 +39,7 @@ interface QuickAccessBarProps {
 const QUICK_FILTERS: { id: QuickFilterMode; label: string }[] = [
   { id: 'all', label: '全部形态' },
   { id: 'featured', label: '高频精选' },
+  { id: 'direct', label: '国内直连' },
   { id: 'zh', label: '中文界面' },
   { id: 'desktop', label: '桌面客户端' },
   { id: 'opensource', label: '开源项目' },

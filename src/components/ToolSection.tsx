@@ -1,5 +1,10 @@
 import { ChevronDown } from 'lucide-react'
-import type { EveTool, ToolCategory, ViewDensity } from '../types/tool'
+import type {
+  EveTool,
+  SiteHealthItem,
+  ToolCategory,
+  ViewDensity,
+} from '../types/tool'
 import { getCategoryIcon } from '../utils/iconMap'
 import { ToolCard } from './ToolCard'
 
@@ -7,6 +12,7 @@ interface ToolSectionProps {
   category: ToolCategory
   tools: EveTool[]
   favoriteSet: Set<string>
+  healthMap: Record<string, SiteHealthItem>
   density: ViewDensity
   skipOutboundConfirm: boolean
   collapsed: boolean
@@ -21,6 +27,7 @@ export function ToolSection({
   category,
   tools,
   favoriteSet,
+  healthMap,
   density,
   skipOutboundConfirm,
   collapsed,
@@ -89,6 +96,7 @@ export function ToolSection({
             isFavorite={favoriteSet.has(tool.id)}
             density={density}
             skipOutboundConfirm={skipOutboundConfirm}
+            health={healthMap[tool.id]}
             onToggleFavorite={onToggleFavorite}
             onVisit={onVisit}
             onOpenDetail={onOpenDetail}

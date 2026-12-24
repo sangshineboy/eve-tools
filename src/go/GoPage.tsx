@@ -19,6 +19,7 @@ import { ToolIcon } from '../components/ToolIcon'
 import { BRAND_NAME, SITE_NAME } from '../config/siteCompliance'
 import { CATEGORY_MAP } from '../data/categories'
 import { DEFAULT_EVE_TOOLS } from '../data/tools'
+import { useSiteHealth } from '../hooks/useSiteHealth'
 import type { EveTool, ThemeMode } from '../types/tool'
 import {
   buildSnapshotHref,
@@ -102,6 +103,7 @@ export function GoPage() {
   )
   const [copiedUrl, setCopiedUrl] = useState(false)
   const [feedbackOpen, setFeedbackOpen] = useState(false)
+  const { healthMap } = useSiteHealth('../site-health.json')
 
   useEffect(() => {
     applyThemeToDocument(theme)
@@ -209,6 +211,7 @@ export function GoPage() {
 
   const category = tool ? CATEGORY_MAP[tool.category] : null
   const serverBadge = tool ? SERVER_BADGE[tool.server] : null
+  const health = tool ? healthMap[tool.id] : undefined
   const hasExtraNotes = Boolean(
     tool && ((tool.detail && tool.detail !== tool.description) || tool.tips || tool.serverNote)
   )
@@ -336,6 +339,26 @@ export function GoPage() {
                     {category && (
                       <span className="inline-flex shrink-0 items-center rounded-md border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-600 whitespace-nowrap dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
                         {category.shortName}
+                      </span>
+                    )}
+                    {health?.chinaDirect === 'direct' && (
+                      <span className="inline-flex shrink-0 items-center rounded-md border border-teal-500/30 bg-teal-500/12 px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-teal-700 dark:text-teal-300">
+                        国内直连
+                      </span>
+                    )}
+                    {health?.chinaDirect === 'slow' && (
+                      <span className="inline-flex shrink-0 items-center rounded-md border border-amber-500/30 bg-amber-500/12 px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-amber-700 dark:text-amber-300">
+                        直连较慢
+                      </span>
+                    )}
+                    {health?.chinaDirect === 'proxy' && (
+                      <span className="inline-flex shrink-0 items-center rounded-md border border-orange-500/30 bg-orange-500/12 px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-orange-700 dark:text-orange-300">
+                        访问受限
+                      </span>
+                    )}
+                    {health?.available === 'down' && (
+                      <span className="inline-flex shrink-0 items-center rounded-md border border-rose-500/35 bg-rose-500/12 px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-rose-700 dark:text-rose-300">
+                        暂不可用
                       </span>
                     )}
                   </div>

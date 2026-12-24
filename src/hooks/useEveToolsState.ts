@@ -11,6 +11,7 @@ import type {
   ViewDensity,
 } from '../types/tool'
 import { useLocalStorage } from './useLocalStorage'
+import { useSiteHealth } from './useSiteHealth'
 import {
   readSkipOutbound,
   subscribeSkipOutbound,
@@ -64,6 +65,7 @@ export function useEveToolsState() {
   const [serverFilter, setServerFilter] = useState<'any' | ServerScope>('any')
   const [quickFilter, setQuickFilter] = useState<QuickFilterMode>('all')
   const [activeNav, setActiveNav] = useState<NavSection>('all')
+  const { healthMap, summary: healthSummary } = useSiteHealth()
 
   // Sync dark/light class to <html> & listen for cross-site / bfcache theme changes
   useEffect(() => {
@@ -143,6 +145,16 @@ export function useEveToolsState() {
       if (quickFilter === 'desktop' && tool.platform !== 'desktop') return false
       if (quickFilter === 'opensource' && !tool.openSource) return false
       if (quickFilter === 'featured' && !tool.featured) return false
+      if (
+        quickFilter === 'direct' &&
+        healthMap[tool.id]?.chinaDirect !== 'direct' &&
+        healthMap[tool.id]?.chinaDirect !== 'slow'
+      ) {
+        return false
+      }
+      if (quickFilter === 'slow' && healthMap[tool.id]?.chinaDirect !== 'slow') return false
+      if (quickFilter === 'proxy' && healthMap[tool.id]?.chinaDirect !== 'proxy') return false
+      if (quickFilter === 'available' && healthMap[tool.id]?.available !== 'up') return false
 
       // Multi-token search across name, enName, url, description, tags, keywords
       if (tokens.length > 0) {
@@ -166,7 +178,7 @@ export function useEveToolsState() {
 
       return true
     })
-  }, [allTools, activeNav, favoriteSet, recents, serverFilter, quickFilter, searchQuery])
+  }, [allTools, activeNav, favoriteSet, recents, serverFilter, quickFilter, searchQuery, healthMap])
 
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = {}
@@ -312,6 +324,8 @@ export function useEveToolsState() {
     recentTools,
     customTools,
     categoryCounts,
+    healthMap,
+    healthSummary,
     theme,
     density,
     skipOutboundConfirm,
